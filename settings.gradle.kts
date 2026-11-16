@@ -13,9 +13,6 @@ buildscript {
         mavenCentral()
         gradlePluginPortal()
     }
-    dependencies {
-        classpath("commons-io:commons-io:2.20.0") // fix older version pulled in by other plugin, jvmdg requires 2.16+
-    }
 }
 
 include("srcCore", "srcCommon", "src1165", "src1201")
