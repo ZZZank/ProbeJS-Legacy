@@ -1,7 +1,7 @@
 package zzzank.probejs;
 
 import lombok.val;
-import zzzank.probejs.features.minecraft.DumpMessageList;
+import zzzank.probejs.features.minecraft.DumpMessage;
 import zzzank.probejs.features.rhizo.RhizoClazzRemapper;
 import zzzank.probejs.features.rhizo.RhizoState;
 import zzzank.probejs.lang.java.remap.RemapperBridge;
@@ -11,9 +11,6 @@ import zzzank.probejs.utils.GameUtils;
 import zzzank.probejs.utils.ProbeText;
 import zzzank.probejs.utils.registry.RegistryInfos;
 
-import java.util.function.Consumer;
-import java.util.function.Function;
-
 /**
  * @author ZZZank
  */
@@ -21,34 +18,24 @@ public class ProbeDumpingThread extends Thread {
 
     public static ProbeDumpingThread INSTANCE;
 
-    public final Consumer<ProbeText> messageSender;
     public final boolean cleanOldDumps;
-    public final Function<ProbeText, DumpMessageList.MessageEntry> toEntry;
+    public final DumpMessage.Factory entryFactory;
 
     public static boolean exists() {
         return INSTANCE != null && INSTANCE.isAlive();
     }
 
-    public static ProbeDumpingThread create(
-        Consumer<ProbeText> messageSender,
-        Function<ProbeText, DumpMessageList.MessageEntry> toEntry,
-        boolean cleanOldDumps
-    ) {
+    public static ProbeDumpingThread create(DumpMessage.Factory entryFactory, boolean cleanOldDumps) {
         if (exists()) {
             throw new IllegalStateException("There's already a thread running");
         }
-        INSTANCE = new ProbeDumpingThread(messageSender, toEntry, cleanOldDumps);
+        INSTANCE = new ProbeDumpingThread(entryFactory, cleanOldDumps);
         return INSTANCE;
     }
 
-    private ProbeDumpingThread(
-        Consumer<ProbeText> messageSender,
-        Function<ProbeText, DumpMessageList.MessageEntry> toEntry,
-        boolean cleanOldDumps
-    ) {
+    private ProbeDumpingThread(DumpMessage.Factory entryFactory, boolean cleanOldDumps) {
         super("ProbeDumpingThread");
-        this.messageSender = messageSender;
-        this.toEntry = toEntry;
+        this.entryFactory = entryFactory;
         this.cleanOldDumps = cleanOldDumps;
     }
 
@@ -62,12 +49,11 @@ public class ProbeDumpingThread extends Thread {
         probeDump.addScript(ScriptDump.SERVER_DUMP.apply(probeDump.sharedDump));
         probeDump.addScript(ScriptDump.STARTUP_DUMP.apply(probeDump.sharedDump));
         try {
-            probeDump.trigger(toEntry);
+            probeDump.trigger(entryFactory);
         } catch (Throwable e) {
-            var errorEntry = toEntry.apply(ProbeText.literal("ERROR").red());
-            errorEntry.provideBody(ProbeText.literal(e.toString()));
-            messageSender.accept(ProbeText.pjs("error").red());
-            messageSender.accept(ProbeText.literal(e.toString()).red());
+            try (var entry = entryFactory.addEntry(ProbeText.literal("ERROR").red())) {
+                entry.provideBody(ProbeText.literal(e.toString()));
+            }
             GameUtils.logThrowable(e);
         }
     }

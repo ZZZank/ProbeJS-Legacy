@@ -5,7 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import zzzank.probejs.api.output.TSFileWriter;
 import zzzank.probejs.features.forge_scan.ForgeScanSupport;
 import zzzank.probejs.features.kubejs.EventJSInfos;
-import zzzank.probejs.features.minecraft.DumpMessageList;
+import zzzank.probejs.features.minecraft.DumpMessage;
 import zzzank.probejs.features.parchment.ParchmentMappingLoader;
 import zzzank.probejs.lang.java.ClassRegistry;
 import zzzank.probejs.lang.java.clazz.ClazzMemberCollector;
@@ -28,7 +28,6 @@ import java.util.ServiceLoader;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -52,79 +51,82 @@ public class ProbeDump {
         scriptDumps.add(Objects.requireNonNull(dump));
     }
 
-    public void trigger(Function<ProbeText, DumpMessageList.MessageEntry> addEntry) throws Exception {
+    public void trigger(DumpMessage.Factory entryFactory) throws Exception {
         var namedDumps = Stream.<ProbeNamedDump>concat(Stream.of(sharedDump), scriptDumps.stream()).toList();
 
         if (ParchmentMappingLoader.ENABLED) {
-            var parchmentEntry = addEntry.apply(ProbeText.literal("PARCHMENT"));
+            try (var message = entryFactory.addEntry("PARCHMENT")) {
+                Path path;
 
-            Path path;
+                message.provideBody(ProbeText.literal("Downloading parchment mapping"));
+                try {
+                    path = ParchmentMappingLoader.downloadMapping("1.16.5", "2022.03.06", ProbePaths.EXTERNAL);
+                    message.provideBody(ProbeText.literal("Parchment mapping downloaded"));
+                } catch (IOException e) {
+                    message.provideBody(ProbeText.literal("Error when downloading mapping: " + e));
+                    throw e;
+                }
 
-            parchmentEntry.provideBody(ProbeText.literal("Downloading parchment mapping"));
-            try {
-                path = ParchmentMappingLoader.downloadMapping("1.16.5", "2022.03.06", ProbePaths.EXTERNAL);
-                parchmentEntry.provideBody(ProbeText.literal("Parchment mapping downloaded"));
-            } catch (IOException e) {
-                parchmentEntry.provideBody(ProbeText.literal("Error when downloading mapping: " + e));
-                throw e;
-            }
-
-            parchmentEntry.provideBody(ProbeText.literal("Loading parchment mapping"));
-            try {
-                ParchmentMappingLoader.getOrInitTransformer(path);
-                parchmentEntry.provideBody(ProbeText.literal("Parchment mapping loaded"));
-            } catch (IOException e) {
-                parchmentEntry.provideBody(ProbeText.literal("Error when loading mapping: " + e));
-                throw e;
+                message.provideBody(ProbeText.literal("Loading parchment mapping"));
+                try {
+                    ParchmentMappingLoader.getOrInitTransformer(path);
+                    message.provideBody(ProbeText.literal("Parchment mapping loaded"));
+                } catch (IOException e) {
+                    message.provideBody(ProbeText.literal("Error when loading mapping: " + e));
+                    throw e;
+                }
             }
         }
 
-        var workSpaceEntry = addEntry.apply(ProbeText.literal("WORKSPACE"));
-        // Create the snippets
-        ProbeJSPlugins.forEachPlugin(plugin1 -> plugin1.addVSCodeSnippets(snippetDump));
-        snippetDump.writeTo(SNIPPET_PATH);
+        try (var message = entryFactory.addEntry("WORKSPACE")) {
+            // Create the snippets
+            ProbeJSPlugins.forEachPlugin(plugin1 -> plugin1.addVSCodeSnippets(snippetDump));
+            snippetDump.writeTo(SNIPPET_PATH);
 
-        // And schemas
-        ProbeJSPlugins.forEachPlugin(plugin -> plugin.addJsonSchema(schemaDump));
-        schemaDump.writeTo(ProbePaths.WORKSPACE_SETTINGS);
-        appendGitIgnore();
+            // And schemas
+            ProbeJSPlugins.forEachPlugin(plugin -> plugin.addJsonSchema(schemaDump));
+            schemaDump.writeTo(ProbePaths.WORKSPACE_SETTINGS);
+            appendGitIgnore();
 
-        workSpaceEntry.provideBody(ProbeText.pjs("dump.snippets_generated"));
+            message.provideBody(ProbeText.pjs("dump.snippets_generated"));
+        }
 
         EventJSInfos.loadFrom(EVENT_CACHE);
         EventJSInfos.writeTo(EVENT_CACHE);
 
         if (cleanOldDumps) {
-            var cleanEntry = addEntry.apply(ProbeText.literal("CLEAN"));
-            cleanEntry.provideBody(ProbeText.pjs("dump.cleaning"));
+            try (var message = entryFactory.addEntry("CLEAN")) {
+                message.provideBody(ProbeText.pjs("dump.cleaning"));
 
-            for (var i = 0; i < namedDumps.size(); i++) {
-                var dump = namedDumps.get(i);
-                dump.cleanOldDumps();
-                cleanEntry.provideBody(ProbeText.pjs("removed_script", namedDumps.subList(0, i + 1)
-                        .stream()
-                        .map(ProbeNamedDump::pjsDumpName)
-                        .collect(Collectors.joining(","))));
+                for (var i = 0; i < namedDumps.size(); i++) {
+                    var dump = namedDumps.get(i);
+                    dump.cleanOldDumps();
+                    message.provideBody(ProbeText.pjs("removed_script", namedDumps.subList(0, i + 1)
+                            .stream()
+                            .map(ProbeNamedDump::pjsDumpName)
+                            .collect(Collectors.joining(","))));
+                }
             }
         }
 
-        var classEntry = addEntry.apply(ProbeText.literal("CLASS"));
-        classEntry.provideBody(() -> ProbeText.pjs("dump.walking_classes", classRegistry.foundClasses.size()));
+        try (var message = entryFactory.addEntry("CLASS")) {
+            message.provideBody(() -> ProbeText.pjs("dump.walking_classes", classRegistry.foundClasses.size()));
 
-        {
-            var forgeScanSupport = ServiceLoader.load(ForgeScanSupport.class)
-                .findFirst()
-                .orElseThrow();
-            classRegistry.addClasses(forgeScanSupport.scanForge(ProbeJSLegacy.CONFIG_CLASS_SCANNER.get()));
-            classRegistry.addClasses(forgeScanSupport.scanMods(ProbeConfig.fullScanMods.get()));
+            {
+                var forgeScanSupport = ServiceLoader.load(ForgeScanSupport.class)
+                    .findFirst()
+                    .orElseThrow();
+                classRegistry.addClasses(forgeScanSupport.scanForge(ProbeJSLegacy.CONFIG_CLASS_SCANNER.get()));
+                classRegistry.addClasses(forgeScanSupport.scanMods(ProbeConfig.fullScanMods.get()));
+            }
+            for (ScriptDump scriptDump : scriptDumps) {
+                classRegistry.addClasses(scriptDump.retrieveClasses());
+            }
+
+            classRegistry.walkClass();
+
+            message.provideBody(ProbeText.pjs("dump.class_discovered", classRegistry.foundClasses.size()));
         }
-        for (ScriptDump scriptDump : scriptDumps) {
-            classRegistry.addClasses(scriptDump.retrieveClasses());
-        }
-
-        classRegistry.walkClass();
-
-        classEntry.provideBody(ProbeText.pjs("dump.class_discovered", classRegistry.foundClasses.size()));
 
         val index = new AtomicInteger();
         val executor = Executors.newCachedThreadPool(
@@ -132,18 +134,18 @@ public class ProbeDump {
         );
 
         CompletableFuture.allOf(scriptDumps.stream()
-                .map(d -> CompletableFuture.runAsync(createDumpAction(d, addEntry), executor))
+                .map(d -> CompletableFuture.runAsync(createDumpAction(d, entryFactory), executor))
                 .toArray(CompletableFuture[]::new)
             )
-            .thenRunAsync(createDumpAction(sharedDump, addEntry), executor)
+            .thenRunAsync(createDumpAction(sharedDump, entryFactory), executor)
             .join();
 
         executor.shutdown();
     }
 
-    private Runnable createDumpAction(ProbeNamedDump dump, Function<ProbeText, DumpMessageList.MessageEntry> addEntry) {
-        var entry = addEntry.apply(ProbeText.literal(dump.pjsDumpName()));
+    private Runnable createDumpAction(ProbeNamedDump dump, DumpMessage.Factory entryFactory) {
         return () -> {
+            var entry = entryFactory.addEntry(dump.pjsDumpName());
             try {
                 entry.provideBody(() -> ProbeText.pjs("dump.report_progress").append(String.format(
                     "[%s/%s]",
@@ -157,6 +159,8 @@ public class ProbeDump {
                 val error = ProbeText.pjs("dump.dump_error", dump.pjsDumpName()).red();
                 entry.provideBody(error);
                 ProbeJS.LOGGER.error(error.unwrap().getString(), e);
+            } finally {
+                entry.close();
             }
         };
     }

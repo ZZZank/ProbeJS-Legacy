@@ -7,12 +7,12 @@ import net.minecraft.network.chat.HoverEvent;
 import zzzank.probejs.utils.ProbeText;
 
 import java.util.Collection;
-import java.util.function.Supplier;
 
 /**
  * @author ZZZank
  */
-public class DumpMessageList extends AbstractSelectionList<DumpMessageList.MessageEntry> {
+public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Entry>
+    implements DumpMessage.Factory {
     private static final int LIST_HORIZONTAL_PADDING = 10;
 
     public final ProbeJSDumpScreen screen;
@@ -34,35 +34,47 @@ public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Messa
         return width - LIST_HORIZONTAL_PADDING;
     }
 
-    public MessageEntry addEntry(ProbeText text) {
-        var entry = new MessageEntry(text);
+    @Override
+    public DumpMessage addEntry(ProbeText text) {
+        var entry = new Entry(text);
         this.addEntry(entry);
-        return entry;
+        updateHeadWidth();
+        return entry.message;
     }
 
     @Override
-    protected void replaceEntries(Collection<MessageEntry> entries) {
+    public DumpMessage addEntry(String text) {
+        return addEntry(ProbeText.literal(text).gray());
+    }
+
+    @Override
+    protected void replaceEntries(Collection<Entry> entries) {
         super.replaceEntries(entries);
+        updateHeadWidth();
     }
 
-    @Override
-    protected void renderList(PoseStack matrixStack, int x, int y, int mouseX, int mouseY, float partialTicks) {
+    protected void updateHeadWidth() {
         var font = minecraft.font;
         headWidth = this.children()
             .stream()
-            .mapToInt(entry -> font.width(entry.head.unwrap()))
+            .mapToInt(entry -> font.width(entry.message.getHead().unwrap()))
             .max()
             .orElse(0) + 2;
-        super.renderList(matrixStack, x, y, mouseX, mouseY, partialTicks);
     }
 
-    public class MessageEntry extends AbstractSelectionList.Entry<DumpMessageList.MessageEntry> {
-        public final ProbeText head;
-        private ProbeText body = ProbeText.literal("<none>");
-        private Supplier<ProbeText> bodySupplier;
+    public class Entry extends AbstractSelectionList.Entry<Entry> {
+        public final DumpMessage message;
 
-        MessageEntry(ProbeText head) {
-            this.head = head;
+        Entry(ProbeText head) {
+            this.message = new DumpMessage(head) {
+                @Override
+                protected ProbeText modifyText(ProbeText text) {
+                    if (text.getStyle().getHoverEvent() == null) {
+                        return text.hover(HoverEvent.Action.SHOW_TEXT, text.unwrap());
+                    }
+                    return text;
+                }
+            };
         }
 
         @Override
@@ -80,8 +92,9 @@ public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Messa
         ) {
             var font = minecraft.font;
 
-            font.draw(matrixStack, head.unwrap(), LIST_HORIZONTAL_PADDING, top, 0xffffff);
+            font.draw(matrixStack, message.getHead().unwrap(), LIST_HORIZONTAL_PADDING, top, 0xffffff);
 
+            var body = message.getBody();
             if (body != null) {
                 font.draw(matrixStack, body.unwrap(), LIST_HORIZONTAL_PADDING + headWidth, top, 0xffffff);
 
@@ -89,41 +102,6 @@ public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Messa
                     screen.renderComponentHoverEffect(matrixStack, body.getStyle(), mouseX, mouseY);
                 }
             }
-        }
-
-        /**
-         * Set a dynamic body provider that is evaluated on each render frame.
-         * Useful for showing live progress during long-running blocking operations.
-         */
-        public void provideBody(Supplier<ProbeText> supplier) {
-            this.bodySupplier = supplier;
-            this.body = null;
-        }
-
-        /**
-         * Set a static body text and disable any dynamic provider.
-         */
-        public void provideBody(ProbeText text) {
-            this.bodySupplier = null;
-            this.body = installOptionalHover(text);
-        }
-
-        public void tick() {
-            if (bodySupplier != null) {
-                body = installOptionalHover(bodySupplier.get());
-            }
-        }
-
-        /// add "display self on hover" if there's no existed hover
-        private static ProbeText installOptionalHover(ProbeText text) {
-            if (text.getStyle().getHoverEvent() == null) {
-                text = text.hover(HoverEvent.Action.SHOW_TEXT, text.unwrap());
-            }
-            return text;
-        }
-
-        public ProbeText getBody() {
-            return body;
         }
     }
 }
