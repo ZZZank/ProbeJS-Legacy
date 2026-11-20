@@ -62,7 +62,7 @@ public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Entry
             .orElse(0) + 2;
     }
 
-    public class Entry extends AbstractSelectionList.Entry<Entry> {
+    public static class Entry extends AbstractSelectionList.Entry<Entry> {
         public final DumpMessage message;
 
         Entry(ProbeText head) {
@@ -90,16 +90,21 @@ public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Entry
             boolean isMouseOver,
             float partialTicks
         ) {
-            var font = minecraft.font;
+            @SuppressWarnings("deprecation")
+            var list = (DumpMessageList) this.list;
+            if (list == null) {
+                return;
+            }
+            var font = list.minecraft.font;
 
             font.draw(matrixStack, message.getHead().unwrap(), LIST_HORIZONTAL_PADDING, top, 0xffffff);
 
             var body = message.getBody();
             if (body != null) {
-                font.draw(matrixStack, body.unwrap(), LIST_HORIZONTAL_PADDING + headWidth, top, 0xffffff);
+                font.draw(matrixStack, body.unwrap(), LIST_HORIZONTAL_PADDING + list.headWidth, top, 0xffffff);
 
                 if (isMouseOver) {
-                    screen.renderComponentHoverEffect(matrixStack, body.getStyle(), mouseX, mouseY);
+                    list.screen.renderComponentHoverEffect(matrixStack, body.getStyle(), mouseX, mouseY);
                 }
             }
         }
