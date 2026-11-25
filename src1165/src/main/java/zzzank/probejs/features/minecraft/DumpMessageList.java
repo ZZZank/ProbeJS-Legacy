@@ -43,11 +43,6 @@ public class DumpMessageList extends AbstractSelectionList<DumpMessageList.Entry
     }
 
     @Override
-    public DumpMessage addEntry(String text) {
-        return addEntry(ProbeText.literal(text).gray());
-    }
-
-    @Override
     protected void replaceEntries(Collection<Entry> entries) {
         super.replaceEntries(entries);
         updateHeadWidth();

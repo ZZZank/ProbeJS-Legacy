@@ -14,8 +14,10 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import zzzank.probejs.features.minecraft.DumpMessage;
 import zzzank.probejs.features.minecraft.ProbeJSConfigScreen;
 import zzzank.probejs.features.minecraft.ProbeJSDumpScreen;
+import zzzank.probejs.features.parchment.ParchmentMappingLoader;
 import zzzank.probejs.features.rhizo.RhizoState;
 import zzzank.probejs.lang.linter.Linter;
 import zzzank.probejs.utils.ProbeText;
@@ -85,6 +87,30 @@ public class GameEvents {
                     Minecraft.getInstance().setScreen(new ProbeJSDumpScreen());
                     return Command.SINGLE_SUCCESS;
                 })
+                .then(Commands.literal("dump")
+                    .executes(cx -> {
+                        var source = cx.getSource();
+
+                        if (ProbeDumpingThread.exists()) {
+                            source.sendFailure(ProbeText.pjs("already_running").unwrap());
+                            return 0;
+                        }
+
+                        ParchmentMappingLoader.ENABLED = false;
+                        var thread = ProbeDumpingThread.create(
+                            text -> new DumpMessage(text) {
+                                @Override
+                                public synchronized void close() {
+                                    var msg = ProbeText.literal("").append(getHead()).append(": ").append(getBody());
+                                    source.sendSuccess(msg.unwrap(), true);
+                                }
+                            },
+                            true
+                        );
+                        thread.start();
+
+                        return Command.SINGLE_SUCCESS;
+                    }))
                 .then(Commands.literal("lint")
                     .executes(context -> {
                         Linter.defaultLint(msg -> sendMsg.accept(context, msg));

@@ -54,7 +54,7 @@ public class DumpMessage implements AutoCloseable {
         DumpMessage addEntry(ProbeText text);
 
         default DumpMessage addEntry(String text) {
-            return addEntry(ProbeText.literal(text));
+            return addEntry(ProbeText.literal(text).gray());
         }
     }
 }
