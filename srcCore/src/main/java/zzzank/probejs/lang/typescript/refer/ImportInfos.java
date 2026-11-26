@@ -6,7 +6,6 @@ import org.jetbrains.annotations.Nullable;
 import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.typescript.code.Code;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
-import zzzank.probejs.utils.CollectUtils;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -16,24 +15,22 @@ import java.util.stream.Stream;
  */
 public class ImportInfos implements Iterable<ImportInfo> {
 
-    protected final Map<ClassPath, ImportInfo> raw;
+    private Map<ClassPath, ImportInfo> raw;
 
     protected ImportInfos(Map<ClassPath, ImportInfo> raw) {
         this.raw = raw;
     }
 
     public static ImportInfos of(@NotNull ImportInfos toCopy) {
-        return new ImportInfos(new HashMap<>(toCopy.raw));
+        return new ImportInfos(Map.of()).addAll(toCopy);
     }
 
     public static ImportInfos of() {
-        return new ImportInfos(new HashMap<>());
+        return new ImportInfos(Map.of());
     }
 
     public static ImportInfos of(@NotNull ImportInfo info) {
-        val map = new HashMap<ClassPath, ImportInfo>(CollectUtils.calcMapExpectedSize(1));
-        map.put(info.path, info);
-        return new ImportInfos(map);
+        return new ImportInfos(Map.of(info.path, info));
     }
 
     public static ImportInfos of(@NotNull ImportInfo... initial) {
@@ -41,23 +38,38 @@ public class ImportInfos implements Iterable<ImportInfo> {
     }
 
     public static ImportInfos of(@NotNull Collection<ImportInfo> infos) {
+        if (infos.isEmpty()) {
+            return of();
+        }
         return new ImportInfos(HashMap.newHashMap(infos.size())).addAll(infos);
     }
 
     public static ImportInfos of(@NotNull Stream<ImportInfo> infos) {
-        return new ImportInfos(new HashMap<>()).addAll(infos);
+        return new ImportInfos(Map.of()).addAll(infos);
     }
 
     public ImportInfos add(@NotNull ImportInfo info) {
-        val old = raw.put(info.path, info);
-        if (old != null) {
-            info.mergeWith(old);
+        if (raw.isEmpty()) {
+            raw = Map.of(info.path, info);
+        } else {
+            var map = raw;
+            if (map.size() == 1) {
+                map = raw = new HashMap<>(map);
+            }
+
+            var existed = map.put(info.path, info);
+            if (existed != null) {
+                info.mergeWith(existed);
+            }
         }
         return this;
     }
 
     public ImportInfos addAll(@NotNull ImportInfos other) {
-        return addAll(other.getImports());
+        for (val info : other.raw.values()) {
+            add(info);
+        }
+        return this;
     }
 
     public ImportInfos addAll(@NotNull Stream<ImportInfo> infos) {
