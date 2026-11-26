@@ -11,12 +11,12 @@ import zzzank.probejs.utils.ProbeText;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * @author ZZZank
  */
-public class DumpMessageList extends ContainerObjectSelectionList<DumpMessageList.MessageEntry> {
+public class DumpMessageList extends ContainerObjectSelectionList<DumpMessageList.Entry>
+    implements DumpMessage.Factory {
     private static final int LIST_HORIZONTAL_PADDING = 10;
 
     public final ProbeJSDumpScreen screen;
@@ -38,35 +38,42 @@ public class DumpMessageList extends ContainerObjectSelectionList<DumpMessageLis
         return width - LIST_HORIZONTAL_PADDING;
     }
 
-    public MessageEntry addEntry(ProbeText text) {
-        var entry = new MessageEntry(text);
+    @Override
+    public DumpMessage addEntry(ProbeText text) {
+        var entry = new Entry(text);
         this.addEntry(entry);
-        return entry;
+        updateHeadWidth();
+        return entry.message;
     }
 
     @Override
-    protected void replaceEntries(@NotNull Collection<MessageEntry> entries) {
+    protected void replaceEntries(@NotNull Collection<Entry> entries) {
         super.replaceEntries(entries);
+        updateHeadWidth();
     }
 
-    @Override
-    protected void renderList(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void updateHeadWidth() {
         var font = minecraft.font;
         headWidth = this.children()
             .stream()
-            .mapToInt(entry -> font.width(entry.head.unwrap()))
+            .mapToInt(entry -> font.width(entry.message.getHead().unwrap()))
             .max()
             .orElse(0) + 2;
-        super.renderList(guiGraphics, mouseX, mouseY, partialTicks);
     }
 
-    public class MessageEntry extends ContainerObjectSelectionList.Entry<DumpMessageList.MessageEntry> {
-        public final ProbeText head;
-        private ProbeText body = ProbeText.literal("<none>");
-        private Supplier<ProbeText> bodySupplier;
+    public static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
+        public final DumpMessage message;
 
-        MessageEntry(ProbeText head) {
-            this.head = head;
+        Entry(ProbeText head) {
+            this.message = new DumpMessage(head) {
+                @Override
+                protected ProbeText modifyText(ProbeText text) {
+                    if (text.getStyle().getHoverEvent() == null) {
+                        return text.hover(HoverEvent.Action.SHOW_TEXT, text.unwrap());
+                    }
+                    return text;
+                }
+            };
         }
 
         @Override
@@ -82,51 +89,23 @@ public class DumpMessageList extends ContainerObjectSelectionList<DumpMessageLis
             boolean isMouseOver,
             float partialTicks
         ) {
-            var font = minecraft.font;
+            @SuppressWarnings("deprecation")
+            var list = (DumpMessageList) this.list;
+            if (list == null) {
+                return;
+            }
+            var font = list.minecraft.font;
 
-            guiGraphics.drawString(font, head.unwrap(), LIST_HORIZONTAL_PADDING, top, 0xffffff, false);
+            guiGraphics.drawString(font, message.getHead().unwrap(), LIST_HORIZONTAL_PADDING, top, 0xffffff, false);
 
+            var body = message.getBody();
             if (body != null) {
-                guiGraphics.drawString(font, body.unwrap(), LIST_HORIZONTAL_PADDING + headWidth, top, 0xffffff, false);
+                guiGraphics.drawString(font, body.unwrap(), LIST_HORIZONTAL_PADDING + list.headWidth, top, 0xffffff, false);
+
                 if (isMouseOver) {
                     guiGraphics.renderComponentHoverEffect(font, body.getStyle(), mouseX, mouseY);
                 }
             }
-        }
-
-        /**
-         * Set a dynamic body provider that is evaluated on each render frame.
-         * Useful for showing live progress during long-running blocking operations.
-         */
-        public void provideBody(Supplier<ProbeText> supplier) {
-            this.bodySupplier = supplier;
-            this.body = null;
-        }
-
-        /**
-         * Set a static body text and disable any dynamic provider.
-         */
-        public void provideBody(ProbeText text) {
-            this.bodySupplier = null;
-            this.body = installOptionalHover(text);
-        }
-
-        public void tick() {
-            if (bodySupplier != null) {
-                body = installOptionalHover(bodySupplier.get());
-            }
-        }
-
-        /// add "display self on hover" if there's no existed hover
-        private static ProbeText installOptionalHover(ProbeText text) {
-            if (text.getStyle().getHoverEvent() == null) {
-                text = text.hover(HoverEvent.Action.SHOW_TEXT, text.unwrap());
-            }
-            return text;
-        }
-
-        public ProbeText getBody() {
-            return body;
         }
 
         @Override

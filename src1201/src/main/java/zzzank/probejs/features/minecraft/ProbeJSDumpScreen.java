@@ -47,8 +47,9 @@ public class ProbeJSDumpScreen extends Screen {
                 Component.literal("Start Dump"),
                 button -> {
                     if (ProbeDumpingThread.exists()) {
-                        DumpMessageList.MessageEntry messageEntry = list.addEntry(ProbeText.literal("ALREADY_RUNNING"));
-                        messageEntry.provideBody(ProbeText.pjs("already_running"));
+                        try (var messageEntry = list.addEntry(ProbeText.literal("ALREADY_RUNNING").yellow())) {
+                            messageEntry.provideBody(ProbeText.pjs("already_running"));
+                        }
                         return;
                     }
                     list.children().clear();
@@ -56,7 +57,7 @@ public class ProbeJSDumpScreen extends Screen {
                     ParchmentMappingLoader.ENABLED = enableParchmentCheckbox.selected();
                     var thread = ProbeDumpingThread.create(
                         msg -> this.minecraft.gui.getChat().addMessage(msg.unwrap()),
-                        text -> this.list.addEntry(text),
+                        this.list,
                         cleanOldDumpsCheckbox.selected()
                     );
                     thread.start();
@@ -102,7 +103,7 @@ public class ProbeJSDumpScreen extends Screen {
     public void tick() {
         if (this.list != null) {
             for (var entry : this.list.children()) {
-                entry.tick();
+                entry.message.updateBody();
             }
         }
     }
