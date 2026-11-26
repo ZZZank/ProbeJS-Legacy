@@ -5,18 +5,15 @@ import dev.latvian.mods.kubejs.script.BindingsEvent;
 import dev.latvian.mods.kubejs.script.ScriptType;
 import dev.latvian.mods.kubejs.util.ClassFilter;
 import dev.latvian.mods.rhino.NativeJavaClass;
-import net.minecraft.resources.ResourceKey;
 import zzzank.probejs.events.*;
 import zzzank.probejs.features.kubejs.BindingFilter;
 import zzzank.probejs.features.parchment.ParchmentMappingLoader;
 import zzzank.probejs.features.rhizo.RhizoState;
-import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.snippet.SnippetDump;
 import zzzank.probejs.lang.transpiler.Transpiler;
 import zzzank.probejs.lang.transpiler.transformation.ClassTransformerRegistration;
 import zzzank.probejs.lang.transpiler.transformation.impl.InjectAnnotation;
 import zzzank.probejs.lang.transpiler.transformation.impl.InjectArray;
-import zzzank.probejs.lang.transpiler.transformation.impl.InjectSpecialType;
 import zzzank.probejs.lang.transpiler.transformation.impl.RhizoReturnsSelf;
 import zzzank.probejs.lang.typescript.RequestAwareFiles;
 import zzzank.probejs.lang.typescript.ScriptDump;
@@ -86,8 +83,7 @@ public class BuiltinProbeJSPlugin extends KubeJSPlugin implements ProbeJSPlugin 
         }
         registration.register(
             new InjectAnnotation(),
-            new InjectArray(),
-            new InjectSpecialType(Set.of(ClassPath.ofJava(ResourceKey.class)))
+            new InjectArray()
         );
     }
 
