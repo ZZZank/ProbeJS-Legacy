@@ -30,10 +30,7 @@ public class RhizoGenericsTest {
         var file = dump.get(ClassPath.ofJava(this.getClass()));
         Assertions.assertNotNull(file, "file");
 
-        var decl = (ClassDecl) file.codes.stream()
-            .filter(it -> it instanceof ClassDecl)
-            .findFirst()
-            .orElseThrow();
+        var decl = file.findCode(ClassDecl.class).orElseThrow();
 
         var type = decl.fields.stream()
             .filter(it -> "example".equals(it.name))

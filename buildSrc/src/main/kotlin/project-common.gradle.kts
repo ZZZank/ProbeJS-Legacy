@@ -29,6 +29,10 @@ dependencies {
     testCompileOnly("org.projectlombok:lombok:${lombokVersion}")
     testAnnotationProcessor("org.projectlombok:lombok:${lombokVersion}")
 
+    compileOnly("org.jetbrains:annotations") {
+        version { strictly("26.1.0") }
+    }
+
     if (propertyBool("enable_junit")) {
         testImplementation("org.junit.jupiter:junit-jupiter:${propertyString("junit_version")}")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
