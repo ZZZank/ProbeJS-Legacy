@@ -18,7 +18,7 @@ import java.nio.file.StandardCopyOption;
  */
 public abstract class ParchmentMappingLoader {
 
-    public static volatile boolean ENABLED = true;
+    public static volatile boolean ENABLED = false;
 
     private static final String MAVEN_REPO_URL = "https://maven.parchmentmc.org/";
     private static final String MAVEN_GROUP_ID = "org.parchmentmc.data";

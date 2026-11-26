@@ -8,6 +8,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import zzzank.probejs.features.forge_scan.BuiltinScanners;
 import zzzank.probejs.features.minecraft.ProbeJSConfigScreen;
+import zzzank.probejs.features.parchment.ParchmentMappingLoader;
 import zzzank.probejs.utils.ProbeText;
 import zzzank.probejs.utils.config.struct.ConfigEntry;
 import zzzank.probejs.utils.config.struct.ConfigRootImpl;
@@ -32,6 +33,8 @@ public class ProbeJSLegacy {
         EventBuses.registerModEventBus(ProbeJS.MOD_ID, fmlJavaModLoadingContext.getModEventBus());
 
         BuiltinScanners.PREDEFINED_BASECLASS.add(Event.class.getName());
+
+        ParchmentMappingLoader.ENABLED = true;
 
         ((ConfigRootImpl) ProbeConfig.INSTANCE).setFilePath(ProbePaths.SETTINGS_JSON);
         try {
