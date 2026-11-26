@@ -70,25 +70,12 @@ public record InjectSpecialType(Set<ClassPath> targets) implements ClassTransfor
     }
 
     private static int findReturnTypeIndex(Clazz clazz) {
-        MethodInfo abstractMethod = null;
-        for (val method : clazz.methods) {
-            var attributes = method.attributes;
-            if (!attributes.isAbstract || attributes.isStatic || attributes.declaringClass == Object.class) {
-                continue;
-            }
-
-            if (abstractMethod == null) {
-                abstractMethod = method;
-            } else {
-                abstractMethod = null;
-                break;
-            }
-        }
-        if (abstractMethod == null) {
+        var functionalMethod = clazz.getFunctionalMethod();
+        if (functionalMethod == null) {
             return -1;
         }
 
-        if (abstractMethod.returnType instanceof VariableType typeVariable) {
+        if (functionalMethod.returnType instanceof VariableType typeVariable) {
             var typeVars = clazz.variableTypes;
             for (int i = 0, size = typeVars.size(); i < size; i++) {
                 if (typeVars.get(i).getSymbol().equals(typeVariable.getSymbol())) {

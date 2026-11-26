@@ -20,6 +20,9 @@ public class Clazz extends TypeVariableHolder {
     public final List<FieldInfo> fields;
     public final List<MethodInfo> methods;
 
+    private boolean functionalMethodInitialized = false;
+    private MethodInfo functionalMethod = null;
+
     @Nullable
     public final TypeDescriptor superClass;
     public final List<TypeDescriptor> interfaces;
@@ -59,6 +62,32 @@ public class Clazz extends TypeVariableHolder {
 
     public Class<?> getOriginal() {
         return attribute.raw;
+    }
+
+    /// @see FunctionalInterface
+    public MethodInfo getFunctionalMethod() {
+        if (!functionalMethodInitialized) {
+            functionalMethodInitialized = true;
+
+            if (attribute.type != ClassType.INTERFACE) {
+                return null;
+            }
+
+            for (var method : methods) {
+                var attributes = method.attributes;
+                if (!attributes.isAbstract || attributes.isStatic || attributes.declaringClass == Object.class) {
+                    continue;
+                }
+
+                if (functionalMethod == null) {
+                    functionalMethod = method;
+                } else {
+                    functionalMethod = null;
+                    break;
+                }
+            }
+        }
+        return functionalMethod;
     }
 
     @Override
