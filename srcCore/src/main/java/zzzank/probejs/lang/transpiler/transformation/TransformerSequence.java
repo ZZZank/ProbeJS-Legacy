@@ -5,6 +5,7 @@ import zzzank.probejs.lang.java.clazz.Clazz;
 import zzzank.probejs.lang.java.clazz.members.ConstructorInfo;
 import zzzank.probejs.lang.java.clazz.members.FieldInfo;
 import zzzank.probejs.lang.java.clazz.members.MethodInfo;
+import zzzank.probejs.lang.transpiler.TypeConverter;
 import zzzank.probejs.lang.typescript.code.member.ClassDecl;
 import zzzank.probejs.lang.typescript.code.member.ConstructorDecl;
 import zzzank.probejs.lang.typescript.code.member.FieldDecl;
@@ -22,30 +23,30 @@ public final class TransformerSequence implements ClassTransformer {
     }
 
     @Override
-    public void transform(Clazz clazz, ClassDecl classDecl) {
+    public void transform(Clazz clazz, ClassDecl decl, TypeConverter typeConverter) {
         for (val transformer : transformers) {
-            transformer.transform(clazz, classDecl);
+            transformer.transform(clazz, decl, typeConverter);
         }
     }
 
     @Override
-    public void transformConstructor(Clazz clazz, ConstructorInfo constructorInfo, ConstructorDecl constructorDecl) {
+    public void transformConstructor(Clazz clazz, ConstructorInfo info, ConstructorDecl decl, TypeConverter typeConverter) {
         for (val transformer : transformers) {
-            transformer.transformConstructor(clazz, constructorInfo, constructorDecl);
+            transformer.transformConstructor(clazz, info, decl, typeConverter);
         }
     }
 
     @Override
-    public void transformField(Clazz clazz, FieldInfo fieldInfo, FieldDecl fieldDecl) {
+    public void transformField(Clazz clazz, FieldInfo info, FieldDecl decl, TypeConverter typeConverter) {
         for (val transformer : transformers) {
-            transformer.transformField(clazz, fieldInfo, fieldDecl);
+            transformer.transformField(clazz, info, decl, typeConverter);
         }
     }
 
     @Override
-    public void transformMethod(Clazz clazz, MethodInfo methodInfo, MethodDecl methodDecl) {
+    public void transformMethod(Clazz clazz, MethodInfo info, MethodDecl decl, TypeConverter typeConverter) {
         for (val transformer : transformers) {
-            transformer.transformMethod(clazz, methodInfo, methodDecl);
+            transformer.transformMethod(clazz, info, decl, typeConverter);
         }
     }
 }

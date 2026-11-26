@@ -16,7 +16,10 @@ import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.code.type.ts.TSVariableType;
 import zzzank.probejs.utils.CollectUtils;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.TreeSet;
 
 public class ClassTranspiler extends Converter<Clazz, ClassDecl> {
 
@@ -65,23 +68,23 @@ public class ClassTranspiler extends Converter<Clazz, ClassDecl> {
 
         for (val fieldInfo : clazz.fields) {
             val fieldDecl = field.transpile(fieldInfo);
-            transformer.transformField(clazz, fieldInfo, fieldDecl);
+            transformer.transformField(clazz, fieldInfo, fieldDecl, converter);
             decl.fields.add(fieldDecl);
         }
 
         for (val methodInfo : clazz.methods) {
             val methodDecl = method.transpile(methodInfo);
-            transformer.transformMethod(clazz, methodInfo, methodDecl);
+            transformer.transformMethod(clazz, methodInfo, methodDecl, converter);
             decl.methods.add(methodDecl);
         }
 
         for (val constructorInfo : clazz.constructors) {
             val constructorDecl = constructor.transpile(constructorInfo);
-            transformer.transformConstructor(clazz, constructorInfo, constructorDecl);
+            transformer.transformConstructor(clazz, constructorInfo, constructorDecl, converter);
             decl.constructors.add(constructorDecl);
         }
 
-        transformer.transform(clazz, decl);
+        transformer.transform(clazz, decl, converter);
         return decl;
     }
 
