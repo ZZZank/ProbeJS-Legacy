@@ -4,8 +4,6 @@ import zzzank.probejs.lang.java.type.TypeAdapter;
 import zzzank.probejs.lang.java.type.TypeDescriptor;
 import zzzank.probejs.utils.CollectUtils;
 
-import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedParameterizedType;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 import java.util.function.Function;
@@ -15,20 +13,8 @@ public final class ParamType extends TypeDescriptor.MaybeConsolidatable {
     public final TypeDescriptor base;
     public final List<TypeDescriptor> params;
 
-    public ParamType(AnnotatedParameterizedType annotatedType) {
-        this(
-            annotatedType.getAnnotations(),
-            TypeAdapter.getTypeDescriptionShallow(((ParameterizedType) annotatedType.getType()).getRawType()),
-            CollectUtils.mapToList(
-                annotatedType.getAnnotatedActualTypeArguments(),
-                TypeAdapter::getTypeDescriptionShallow
-            )
-        );
-    }
-
     public ParamType(ParameterizedType parameterizedType) {
         this(
-            NO_ANNOTATION,
             TypeAdapter.getTypeDescriptionShallow(parameterizedType.getRawType()),
             CollectUtils.mapToList(
                 parameterizedType.getActualTypeArguments(),
@@ -37,14 +23,9 @@ public final class ParamType extends TypeDescriptor.MaybeConsolidatable {
         );
     }
 
-    public ParamType(Annotation[] annotations, TypeDescriptor base, List<TypeDescriptor> params) {
-        super(annotations);
+    public ParamType(TypeDescriptor base, List<TypeDescriptor> params) {
         this.base = base;
         this.params = params;
-    }
-
-    public ParamType(TypeDescriptor base, List<TypeDescriptor> params) {
-        this(base.annotations, base, params);
     }
 
     @Override

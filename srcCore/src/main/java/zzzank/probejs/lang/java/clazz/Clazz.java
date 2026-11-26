@@ -40,9 +40,9 @@ public class Clazz extends TypeVariableHolder {
 
         this.superClass = clazz.getSuperclass() == Object.class
             ? null
-            : TypeAdapter.getTypeDescription(clazz.getAnnotatedSuperclass());
+            : TypeAdapter.getTypeDescription(clazz.getGenericSuperclass());
 
-        this.interfaces = CollectUtils.mapToList(clazz.getAnnotatedInterfaces(), TypeAdapter::getTypeDescription);
+        this.interfaces = CollectUtils.mapToList(clazz.getGenericInterfaces(), TypeAdapter::getTypeDescription);
         this.attribute = new ClassAttribute(clazz);
     }
 

@@ -28,7 +28,6 @@ public final class VariableType extends TypeDescriptor {
     }
 
     public VariableType(TypeVariable<?> typeVariable, boolean checkBounds) {
-        super(typeVariable.getAnnotations());
         this.raw = typeVariable;
         this.bounds = checkBounds ? null /* delay init */ : List.of();
     }
@@ -65,8 +64,8 @@ public final class VariableType extends TypeDescriptor {
 
     public List<TypeDescriptor> getDescriptors() {
         if (bounds == null) {
-            bounds = Arrays.stream(this.raw.getAnnotatedBounds())
-                .filter(bound -> Object.class != bound.getType())
+            bounds = Arrays.stream(this.raw.getBounds())
+                .filter(bound -> Object.class != bound)
                 .map(TypeAdapter::getTypeDescriptionShallow)
                 .toList();
         }

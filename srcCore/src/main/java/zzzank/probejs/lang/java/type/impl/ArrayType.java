@@ -4,8 +4,6 @@ import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.java.type.TypeAdapter;
 import zzzank.probejs.lang.java.type.TypeDescriptor;
 
-import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedArrayType;
 import java.lang.reflect.Array;
 import java.lang.reflect.GenericArrayType;
 import java.util.Collection;
@@ -17,16 +15,11 @@ public final class ArrayType extends TypeDescriptor.MaybeConsolidatable {
     public final TypeDescriptor component;
     private Class<?> asClass;
 
-    public ArrayType(AnnotatedArrayType arrayType) {
-        this(arrayType.getAnnotations(), TypeAdapter.getTypeDescription(arrayType.getAnnotatedGenericComponentType()));
-    }
-
     public ArrayType(GenericArrayType arrayType) {
-        this(NO_ANNOTATION, TypeAdapter.getTypeDescription(arrayType.getGenericComponentType()));
+        this(TypeAdapter.getTypeDescription(arrayType.getGenericComponentType()));
     }
 
-    public ArrayType(Annotation[] annotations, TypeDescriptor component) {
-        super(annotations);
+    public ArrayType(TypeDescriptor component) {
         this.component = Objects.requireNonNull(component);
     }
 
@@ -45,7 +38,7 @@ public final class ArrayType extends TypeDescriptor.MaybeConsolidatable {
 
     @Override
     protected TypeDescriptor consolidateImpl(Function<VariableType, TypeDescriptor> mapping) {
-        return new ArrayType(this.annotations, component.consolidate(mapping));
+        return new ArrayType(component.consolidate(mapping));
     }
 
     @Override

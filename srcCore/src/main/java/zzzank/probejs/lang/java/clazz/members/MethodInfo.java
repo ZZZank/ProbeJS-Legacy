@@ -36,7 +36,7 @@ public class MethodInfo extends TypeVariableHolder {
         super(method.getTypeParameters(), method.getAnnotations());
         this.attributes = new MethodAttributes(method);
         this.name = name;
-        this.returnType = TypeAdapter.getTypeDescription(method.getAnnotatedReturnType()).consolidate(typeRemapper);
+        this.returnType = TypeAdapter.getTypeDescription(method.getGenericReturnType()).consolidate(typeRemapper);
 
         var parameters = method.getParameters();
         this.params = new ArrayList<>();

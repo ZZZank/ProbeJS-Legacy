@@ -3,34 +3,24 @@ package zzzank.probejs.lang.java.type;
 import zzzank.probejs.lang.java.type.impl.*;
 
 import java.lang.reflect.*;
-import java.util.Collections;
 
 public class TypeAdapter {
+    @Deprecated
     public static TypeDescriptor getTypeDescription(AnnotatedType type) {
         return getTypeDescription(type, true);
     }
 
+    @Deprecated
     public static TypeDescriptor getTypeDescriptionShallow(AnnotatedType type) {
         return getTypeDescription(type, false);
     }
 
+    @Deprecated
     public static TypeDescriptor getTypeDescription(AnnotatedType type, boolean recursive) {
         if (type == null) {
             return null;
-        } else if (type instanceof AnnotatedArrayType arrayType) {
-            return new ArrayType(arrayType);
-        } else if (type instanceof AnnotatedParameterizedType paramType) {
-            return new ParamType(paramType);
-        } else if (type instanceof AnnotatedTypeVariable typeVariable) {
-            return new VariableType(typeVariable, recursive);
-        } else if (type instanceof AnnotatedWildcardType wildcardType) {
-            return new WildType(wildcardType, recursive);
         }
-
-        if (type.getType() instanceof Class<?> clazz) {
-            return new ClassType(clazz);
-        }
-        throw new RuntimeException("Unknown type to be resolved");
+        return getTypeDescription(type.getType(), recursive);
     }
 
     public static TypeDescriptor getTypeDescription(Type type) {
@@ -44,6 +34,8 @@ public class TypeAdapter {
     public static TypeDescriptor getTypeDescription(Type type, boolean recursive) {
         if (type == null) {
             return null;
+        } else if (type instanceof Class<?> clazz) {
+            return new ClassType(clazz);
         } else if (type instanceof GenericArrayType arrayType) {
             return new ArrayType(arrayType);
         } else if (type instanceof ParameterizedType parameterizedType) {
@@ -52,8 +44,6 @@ public class TypeAdapter {
             return new VariableType(typeVariable, recursive);
         } else if (type instanceof WildcardType wildcardType) {
             return new WildType(wildcardType, recursive);
-        } else if (type instanceof Class<?> clazz) {
-            return new ClassType(clazz);
         }
         throw new RuntimeException("Unknown type to be resolved");
     }

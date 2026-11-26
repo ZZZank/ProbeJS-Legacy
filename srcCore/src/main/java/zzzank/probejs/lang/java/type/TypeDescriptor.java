@@ -1,22 +1,17 @@
 package zzzank.probejs.lang.java.type;
 
 import org.jetbrains.annotations.NotNull;
-import zzzank.probejs.lang.java.base.AnnotationHolder;
 import zzzank.probejs.lang.java.base.ClassProvider;
 import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.java.type.impl.VariableType;
 
-import java.lang.annotation.Annotation;
 import java.util.Collection;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public abstract class TypeDescriptor extends AnnotationHolder implements ClassProvider {
-    public TypeDescriptor(Annotation[] annotations) {
-        super(annotations);
-    }
+public abstract class TypeDescriptor implements ClassProvider {
 
     /**
      * Iterate through contained types.
@@ -63,10 +58,6 @@ public abstract class TypeDescriptor extends AnnotationHolder implements ClassPr
     public static abstract class MaybeConsolidatable extends TypeDescriptor {
         // -1=unknown, 0=false, 1=true
         private byte consolidatable = -1;
-
-        public MaybeConsolidatable(Annotation[] annotations) {
-            super(annotations);
-        }
 
         protected abstract TypeDescriptor consolidateImpl(Function<VariableType, TypeDescriptor> mapping);
 

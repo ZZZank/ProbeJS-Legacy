@@ -23,7 +23,7 @@ public class ParamInfo extends AnnotationHolder {
 
     public ParamInfo(Parameter parameter, int index) {
         super(parameter.getAnnotations());
-        this.type = TypeAdapter.getTypeDescription(parameter.getAnnotatedType());
+        this.type = TypeAdapter.getTypeDescription(parameter.getParameterizedType());
         this.name = parameter.isNamePresent() ? parameter.getName() : autoParamName(type, index);
         this.varArgs = parameter.isVarArgs();
     }

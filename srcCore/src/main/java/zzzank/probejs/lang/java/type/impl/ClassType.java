@@ -15,7 +15,6 @@ public final class ClassType extends TypeDescriptor {
     public final Class<?> clazz;
 
     public ClassType(Class<?> type) {
-        super(type.getAnnotations());
         clazz = type;
         classPath = ClassPath.ofJava(clazz);
     }

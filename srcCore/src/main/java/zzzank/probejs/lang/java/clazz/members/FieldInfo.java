@@ -30,7 +30,7 @@ public class FieldInfo extends AnnotationHolder {
     public FieldInfo(Field field, String name) {
         super(field.getAnnotations());
         this.name = name;
-        this.type = TypeAdapter.getTypeDescription(field.getAnnotatedType());
+        this.type = TypeAdapter.getTypeDescription(field.getGenericType());
         this.attributes = new FieldAttributes(field);
     }
 

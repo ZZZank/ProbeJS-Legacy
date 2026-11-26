@@ -1,12 +1,9 @@
 package zzzank.probejs.lang.java.type.impl;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import zzzank.probejs.lang.java.type.TypeAdapter;
 import zzzank.probejs.lang.java.type.TypeDescriptor;
 
-import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedWildcardType;
 import java.lang.reflect.Type;
 import java.lang.reflect.WildcardType;
 import java.util.Objects;
@@ -14,23 +11,16 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public final class WildType extends TypeDescriptor.MaybeConsolidatable {
-    public static final WildType NO_BOUND = new WildType(NO_ANNOTATION, null);
+    public static final WildType NO_BOUND = new WildType(null);
 
     @Nullable
     public final TypeDescriptor bound;
 
-    public WildType(AnnotatedWildcardType wildcardType, boolean checkBounds) {
-        super(wildcardType.getAnnotations());
-        bound = TypeAdapter.getTypeDescription(extractBound((WildcardType) wildcardType.getType()), checkBounds);
-    }
-
     public WildType(WildcardType wildcardType, boolean checkBounds) {
-        super(NO_ANNOTATION);
         bound = TypeAdapter.getTypeDescription(extractBound(wildcardType), checkBounds);
     }
 
-    private WildType(@NotNull Annotation[] annotations, @Nullable TypeDescriptor bound) {
-        super(annotations);
+    private WildType(@Nullable TypeDescriptor bound) {
         this.bound = bound;
     }
 
@@ -54,7 +44,11 @@ public final class WildType extends TypeDescriptor.MaybeConsolidatable {
         if (bound == null) {
             return this;
         }
-        return new WildType(this.annotations, bound.consolidate(mapping));
+        var consolidated = bound.consolidate(mapping);
+        if (consolidated == bound) {
+            return this;
+        }
+        return new WildType(consolidated);
     }
 
     @Override
