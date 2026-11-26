@@ -6,10 +6,8 @@ import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.utils.NameUtils;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @ToString
 public final class ParamDecl {
@@ -57,12 +55,16 @@ public final class ParamDecl {
     }
 
     public static String formatParams(List<ParamDecl> params, Declaration declaration, BaseType.FormatType formatType) {
-        val formatted = new ArrayList<String>(params.size());
+        var builder = new StringBuilder();
+        builder.append('(');
         for (int i = 0; i < params.size(); i++) {
-            val param = params.get(i);
-            formatted.add(param.format(i, declaration, formatType));
+            if (i != 0) {
+                builder.append(", ");
+            }
+            builder.append(params.get(i).format(i, declaration, formatType));
         }
-        return formatted.stream().collect(Collectors.joining(", ", "(", ")"));
+        builder.append(')');
+        return builder.toString();
     }
 
     @Override

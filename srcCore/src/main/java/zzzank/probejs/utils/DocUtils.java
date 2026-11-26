@@ -43,7 +43,7 @@ public class DocUtils {
         for (var code : codes) {
             for (var line : code.format(declaration)) {
                 if (line.isEmpty()) {
-                    target.add(line);
+                    target.add("");
                 } else {
                     target.add("    " + line);
                 }
