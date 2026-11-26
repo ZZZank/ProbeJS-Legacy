@@ -19,4 +19,19 @@ public class TSArrayType extends BaseType {
     public String line(Declaration declaration, FormatType formatType) {
         return component.line(declaration, formatType) + "[]";
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof TSArrayType other && component.equals(other.component);
+    }
+
+    @Override
+    public int hashCode() {
+        return component.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return component + "[]";
+    }
 }

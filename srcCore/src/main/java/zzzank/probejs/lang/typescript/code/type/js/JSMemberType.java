@@ -1,6 +1,7 @@
 package zzzank.probejs.lang.typescript.code.type.js;
 
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.val;
 import org.jetbrains.annotations.NotNull;
 import zzzank.probejs.lang.typescript.Declaration;
@@ -13,6 +14,7 @@ import java.util.StringJoiner;
 import java.util.function.UnaryOperator;
 
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = false)
 public abstract class JSMemberType extends BaseType {
     public final Collection<JSParam> members;
 

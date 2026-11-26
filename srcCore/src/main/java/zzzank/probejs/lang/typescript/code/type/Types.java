@@ -1,16 +1,23 @@
 package zzzank.probejs.lang.typescript.code.type;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.type.js.*;
 import zzzank.probejs.lang.typescript.code.type.ts.*;
-import zzzank.probejs.lang.typescript.code.type.utility.*;
+import zzzank.probejs.lang.typescript.code.type.utility.ContextShield;
+import zzzank.probejs.lang.typescript.code.type.utility.CustomType;
+import zzzank.probejs.lang.typescript.code.type.utility.ImportShield;
+import zzzank.probejs.lang.typescript.code.type.utility.WithFormatType;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
 import zzzank.probejs.utils.JsonUtils;
 import zzzank.probejs.utils.NameUtils;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -144,7 +151,7 @@ public interface Types {
         return generic(symbol, extendAndDefault, extendAndDefault);
     }
 
-    static TSVariableType generic(String symbol, BaseType extendOn, BaseType defaultTo) {
+    static TSVariableType generic(String symbol, @Nullable BaseType extendOn, @Nullable BaseType defaultTo) {
         return new TSVariableType(symbol, extendOn, defaultTo);
     }
 

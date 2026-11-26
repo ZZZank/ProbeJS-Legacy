@@ -9,6 +9,7 @@ import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
 
 import java.util.List;
+import java.util.Objects;
 
 public class TSVariableType extends BaseType {
     public static String formatGenericParam(List<TSVariableType> types, Declaration declaration) {
@@ -19,10 +20,12 @@ public class TSVariableType extends BaseType {
     }
 
     public String symbol;
+    @Nullable
     public BaseType extend;
+    @Nullable
     public BaseType defaultTo;
 
-    public TSVariableType(String symbol, @Nullable BaseType extend, BaseType defaultTo) {
+    public TSVariableType(String symbol, @Nullable BaseType extend, @Nullable BaseType defaultTo) {
         this.symbol = symbol;
         this.extend = extend == Types.ANY ? null : extend;
         this.defaultTo = defaultTo;
@@ -50,5 +53,23 @@ public class TSVariableType extends BaseType {
             builder.append(" = ").append(defaultTo.line(declaration, FormatType.RETURN));
         }
         return builder.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof TSVariableType other
+            && symbol.equals(other.symbol)
+            && Objects.equals(extend, other.extend)
+            && Objects.equals(defaultTo, other.defaultTo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(symbol, extend, defaultTo);
+    }
+
+    @Override
+    public String toString() {
+        return "TSVariableType['%s' extend=%s, defaultTo=%s]".formatted(symbol, extend, defaultTo);
     }
 }

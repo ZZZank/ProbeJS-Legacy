@@ -1,5 +1,6 @@
 package zzzank.probejs.lang.typescript.code.type.js;
 
+import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import zzzank.probejs.lang.typescript.Declaration;
@@ -23,6 +24,7 @@ import java.util.List;
  * @author ZZZank
  */
 @RequiredArgsConstructor
+@EqualsAndHashCode(callSuper = false)
 public class JSLambdaType extends BaseType {
     public final List<ParamDecl> params;
     public final BaseType returnType;

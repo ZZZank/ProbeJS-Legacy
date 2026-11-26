@@ -24,6 +24,6 @@ public class TSArrayAccessType extends BaseType {
 
     @Override
     public String line(Declaration declaration, FormatType formatType) {
-        return String.format("%s[%s]", array.line(declaration, formatType), index.line(declaration, formatType));
+        return array.line(declaration, formatType) + "[" + index.line(declaration, formatType) + "]";
     }
 }
