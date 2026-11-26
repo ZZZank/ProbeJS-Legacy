@@ -13,31 +13,31 @@ import java.util.stream.Stream;
  */
 public final class ImportInfo {
     public static ImportInfo of(ClassPath path) {
-        return new ImportInfo(path);
+        return new ImportInfo(path, 0);
     }
 
     public static ImportInfo ofDefault(ClassPath path) {
-        return of(path).addType(ImportType.ORIGINAL).addType(ImportType.TYPE);
+        return new ImportInfo(path, ImportType.ORIGINAL.ordinal | ImportType.TYPE.ordinal);
     }
 
     public static ImportInfo ofType(ClassPath path) {
-        return of(path).addType(ImportType.TYPE);
+        return new ImportInfo(path, ImportType.TYPE.ordinal);
     }
 
     public static ImportInfo ofOriginal(ClassPath path) {
-        return of(path).addType(ImportType.ORIGINAL);
+        return new ImportInfo(path, ImportType.ORIGINAL.ordinal);
     }
 
     public static ImportInfo ofStatic(ClassPath path) {
-        return of(path).addType(ImportType.STATIC);
+        return new ImportInfo(path, ImportType.STATIC.ordinal);
     }
 
     public final ClassPath path;
     public int imports;
 
-    private ImportInfo(ClassPath path) {
+    private ImportInfo(ClassPath path, int imports) {
         this.path = Asser.tNotNull(path, "ClassPath");
-        this.imports = 0;
+        this.imports = imports;
     }
 
     public ImportInfo addType(@NotNull ImportType type) {
