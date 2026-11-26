@@ -5,7 +5,7 @@ is an unofficial continuation of ProbeJS for KubeJS versions abandoned by offici
 ## Usage
 
 1.  You need to install ProbeJS Legacy, obviously.
-2.  Enter a singleplayer world. Use `/probejs` to open the dump screen, then press the `Start Dump` button to export data gathered by ProbeJS Legacy.
+2.  Enter a singleplayer world. Use `/probejs dump` to start a dump. You can also use `/probejs` to open the dump screen for advanced configurations like Parchment mapping and better progress visualization.
 3.  Open your game instance folder using VSCode.
 4.  Enjoy!
 

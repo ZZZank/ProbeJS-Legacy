@@ -1,8 +1,16 @@
+# ProbeJS Legacy 6.3.0 -> 6.3.1
+
+- `/probejs dump` command is back! This will start a dump the same way you click "Start Dump" button in the interactive dump screen.
+  - Parchment Mapping will be disabled when starting a dump via `/probejs dump` command, use `/probejs` for more configuration.
+- Fixed `@Generics` support.
+- Some internal cleanup to improve performance and memory consumption.
+
 # ProbeJS Legacy 6.2.0 -> 6.3.0
 
 ## New
 
 - Parchment mapping is now optional, and can be downloaded on demand
+  - Toggle it via `Parchment Mapping` config, or the `Enable Parchment` checkbox in dump screen
 - Config screen for editing options in-game.
   - Commands for toggling options have been removed, use `/probejs config` to open config screen
 - New screen for visualizing dump progress
