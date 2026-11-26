@@ -37,7 +37,7 @@ public class Declaration {
         return excludedNames.contains(name) || usedNames.contains(name);
     }
 
-    private String computeSymbol(ClassPath path) {
+    protected String computeSymbol(ClassPath path) {
         val original = path.getSimpleName();
         //try original, then try template
         var deduped = original;

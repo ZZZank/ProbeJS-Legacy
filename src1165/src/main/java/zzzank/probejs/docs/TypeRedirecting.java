@@ -6,7 +6,6 @@ import lombok.val;
 import zzzank.probejs.features.rhizo.RhizoState;
 import zzzank.probejs.lang.transpiler.TypeConverter;
 import zzzank.probejs.lang.transpiler.redirect.RedirectClassToTypeOf;
-import zzzank.probejs.lang.transpiler.redirect.RhizoGenericRedirect;
 import zzzank.probejs.lang.transpiler.redirect.SimpleClassRedirect;
 import zzzank.probejs.plugin.ProbeJSPlugin;
 import zzzank.probejs.utils.ClassWrapperPJS;
@@ -30,9 +29,6 @@ public class TypeRedirecting implements ProbeJSPlugin {
 
     @Override
     public void addPredefinedTypes(TypeConverter converter) {
-        if (RhizoState.GENERIC_ANNOTATION) {
-            converter.addTypeRedirect(new RhizoGenericRedirect());
-        }
         //class wrapper
         if (!CLASS_CONVERTIBLES.isEmpty()) {
             val targets = ImmutableSet.copyOf(CLASS_CONVERTIBLES);

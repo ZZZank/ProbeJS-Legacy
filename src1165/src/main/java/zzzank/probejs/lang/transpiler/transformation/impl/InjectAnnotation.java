@@ -76,11 +76,11 @@ public class InjectAnnotation implements ClassTransformer {
         }
     }
 
-    public void applyJSParams(AnnotationHolder parent, Collection<ParamDecl> params) {
+    public void applyJSParams(AnnotationHolder decl, Collection<ParamDecl> params) {
         if (!RhizoState.INFO_ANNOTATION) {
             return;
         }
-        val jsParams = parent.getAnnotation(JSParams.class);
+        val jsParams = decl.getAnnotation(JSParams.class);
         if (jsParams == null || jsParams.params().length == 0) {
             return;
         }

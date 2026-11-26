@@ -14,6 +14,7 @@ import zzzank.probejs.lang.transpiler.Transpiler;
 import zzzank.probejs.lang.transpiler.transformation.ClassTransformerRegistration;
 import zzzank.probejs.lang.transpiler.transformation.impl.InjectAnnotation;
 import zzzank.probejs.lang.transpiler.transformation.impl.InjectArray;
+import zzzank.probejs.lang.transpiler.transformation.impl.RhizoGenerics;
 import zzzank.probejs.lang.transpiler.transformation.impl.RhizoReturnsSelf;
 import zzzank.probejs.lang.typescript.RequestAwareFiles;
 import zzzank.probejs.lang.typescript.ScriptDump;
@@ -77,6 +78,9 @@ public class BuiltinProbeJSPlugin extends KubeJSPlugin implements ProbeJSPlugin 
     public void registerClassTransformer(ClassTransformerRegistration registration) {
         if (RhizoState.RETURNS_SELF_ANNOTATION) {
             registration.register(new RhizoReturnsSelf());
+        }
+        if (RhizoState.GENERIC_ANNOTATION) {
+            registration.register(new RhizoGenerics());
         }
         if (ParchmentMappingLoader.ENABLED) {
             registration.register(ParchmentMappingLoader.getTransformer());
