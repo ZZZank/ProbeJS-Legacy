@@ -20,7 +20,7 @@ public abstract class KubeJSForgeEventRedirection {
     )
     private Object pjs$forgeEventRedirecting(Object value) {
         if (value instanceof NativeJavaClass clazz) {
-            return clazz.getClassObject().getName();
+            return clazz.getClassObject();
         }
         return value;
     }
