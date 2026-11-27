@@ -50,7 +50,7 @@ public final class ParamType extends TypeDescriptor.MaybeConsolidatable {
 
     @Override
     public boolean equals(Object obj) {
-        return this == obj || (obj instanceof ParamType another && base.equals(another) && params.equals(another.params));
+        return this == obj || (obj instanceof ParamType another && base.equals(another.base) && params.equals(another.params));
     }
 
     @Override
