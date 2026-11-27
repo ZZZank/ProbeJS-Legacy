@@ -69,7 +69,7 @@ public class DumpMessageList extends ContainerObjectSelectionList<DumpMessageLis
                 @Override
                 protected ProbeText modifyText(ProbeText text) {
                     if (text.getStyle().getHoverEvent() == null) {
-                        return text.hover(HoverEvent.Action.SHOW_TEXT, text.unwrap());
+                        return text.hover(HoverEvent.Action.SHOW_TEXT, text.unwrap().copy());
                     }
                     return text;
                 }
