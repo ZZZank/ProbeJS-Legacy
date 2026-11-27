@@ -1,3 +1,9 @@
+# ProbeJS Legacy 6.3.1 -> 6.3.2
+
+- Fixed a potential crashing in interactive dump screen due to self-referencing hovering
+- Fixed Java type resolving
+- Fixed import statement
+
 # ProbeJS Legacy 6.3.0 -> 6.3.1
 
 - `/probejs dump` command is back! This will start a dump the same way you click "Start Dump" button in the interactive dump screen.
