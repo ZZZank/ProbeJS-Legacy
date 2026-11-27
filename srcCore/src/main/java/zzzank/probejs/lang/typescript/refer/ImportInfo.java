@@ -17,19 +17,23 @@ public final class ImportInfo {
     }
 
     public static ImportInfo ofDefault(ClassPath path) {
-        return new ImportInfo(path, ImportType.ORIGINAL.ordinal | ImportType.TYPE.ordinal);
+        return new ImportInfo(path, toPos(ImportType.ORIGINAL) | toPos(ImportType.TYPE));
     }
 
     public static ImportInfo ofType(ClassPath path) {
-        return new ImportInfo(path, ImportType.TYPE.ordinal);
+        return new ImportInfo(path, toPos(ImportType.TYPE));
     }
 
     public static ImportInfo ofOriginal(ClassPath path) {
-        return new ImportInfo(path, ImportType.ORIGINAL.ordinal);
+        return new ImportInfo(path, toPos(ImportType.ORIGINAL));
     }
 
     public static ImportInfo ofStatic(ClassPath path) {
-        return new ImportInfo(path, ImportType.STATIC.ordinal);
+        return new ImportInfo(path, toPos(ImportType.STATIC));
+    }
+
+    private static int toPos(ImportType type) {
+        return 1 << type.ordinal;
     }
 
     public final ClassPath path;
@@ -41,7 +45,7 @@ public final class ImportInfo {
     }
 
     public ImportInfo addType(@NotNull ImportType type) {
-        imports |= 1 << type.ordinal;
+        imports |= toPos(type);
         return this;
     }
 
