@@ -20,10 +20,11 @@ public class TypeAdapterTest {
 
     @ParameterizedTest
     @MethodSource("provideArgs")
-    public void test(Type type, TypeDescriptor expected) {
+    public void test(Type type, Class<?> erasedType, TypeDescriptor expected) {
         var descriptor = TypeAdapter.getTypeDescription(type);
         assertEquals(expected, descriptor);
         assertEquals(expected.asClass(), descriptor.asClass());
+        assertEquals(erasedType, descriptor.asClass());
         assertInstanceOf(expected.getClass(), descriptor);
 
         if (expected instanceof ClassType classType) {
@@ -50,6 +51,7 @@ public class TypeAdapterTest {
                     return Arguments.argumentSet(
                         it.getName(),
                         it.getGenericParameterTypes()[0], // Type
+                        it.getParameterTypes()[0], // Type
                         // `0` for any primitive since `int` is the only primitive type currently
                         it.invoke(null, parameterType.isPrimitive() ? 0 : null) // TypeDescriptor
                     );
