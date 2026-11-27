@@ -35,6 +35,9 @@ public class TypeAdapter {
         if (type == null) {
             return null;
         } else if (type instanceof Class<?> clazz) {
+            if (clazz.isArray()) {
+                return new ArrayType(getTypeDescription(clazz.componentType(), recursive));
+            }
             return new ClassType(clazz);
         } else if (type instanceof GenericArrayType arrayType) {
             return new ArrayType(arrayType);
