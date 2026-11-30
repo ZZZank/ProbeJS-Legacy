@@ -4,24 +4,15 @@ import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import lombok.val;
-import zzzank.probejs.ProbeJS;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class JsonUtils {
-    public static final TypeAdapter<String> STRING_TYPE_ADAPTER = ProbeJS.GSON.getAdapter(String.class);
-    public static final TypeAdapter<Number> NUMBER_TYPE_ADAPTER = ProbeJS.GSON.getAdapter(Number.class);
-    public static final TypeAdapter<Character> CHAR_TYPE_ADAPTER = ProbeJS.GSON.getAdapter(Character.class);
-
-    public static JsonArray asStringArray(Collection<String> array) {
-        JsonArray jsonArray = new JsonArray();
-        for (String s : array) {
-            jsonArray.add(s);
-        }
-        return jsonArray;
-    }
 
     public static JsonElement parseObject(Object obj) {
         if (obj == null) {

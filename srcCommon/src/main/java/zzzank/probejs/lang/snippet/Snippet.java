@@ -104,8 +104,8 @@ public class Snippet {
             throw new RuntimeException(String.format("Must have at least one prefix for the snippet %s!",name));
         }
 
-        object.add("prefix", JsonUtils.asStringArray(prefixes));
-        object.add("body", JsonUtils.asStringArray(lines));
+        object.add("prefix", JsonUtils.parseObject(prefixes));
+        object.add("body", JsonUtils.parseObject(lines));
         if (description != null) object.addProperty("description", description);
 
         return object;

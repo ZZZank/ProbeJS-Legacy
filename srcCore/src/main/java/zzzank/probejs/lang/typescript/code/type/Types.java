@@ -11,7 +11,6 @@ import zzzank.probejs.lang.typescript.code.type.utility.CustomType;
 import zzzank.probejs.lang.typescript.code.type.utility.ImportShield;
 import zzzank.probejs.lang.typescript.code.type.utility.WithFormatType;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
-import zzzank.probejs.utils.JsonUtils;
 import zzzank.probejs.utils.NameUtils;
 
 import java.util.Arrays;
@@ -38,11 +37,11 @@ public interface Types {
     JSObjectType EMPTY_OBJECT = Types.object().build();
 
     static JSPrimitiveType literal(String content) {
-        return primitive(JsonUtils.STRING_TYPE_ADAPTER.toJson(content));
+        return primitive(NameUtils.quote(content));
     }
 
     static JSPrimitiveType literal(Number content) {
-        return primitive(JsonUtils.NUMBER_TYPE_ADAPTER.toJson(content));
+        return primitive(content.toString());
     }
 
     static JSPrimitiveType literal(Boolean content) {
@@ -50,7 +49,7 @@ public interface Types {
     }
 
     static JSPrimitiveType literal(Character content) {
-        return primitive(JsonUtils.CHAR_TYPE_ADAPTER.toJson(content));
+        return literal(content == null ? null : String.valueOf(content));
     }
 
     /**
