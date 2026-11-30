@@ -2,8 +2,8 @@ package zzzank.probejs.api.output;
 
 import lombok.val;
 import org.jetbrains.annotations.NotNull;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.TypeScriptFile;
+import zzzank.probejs.utils.NameUtils;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -47,7 +47,7 @@ public class PerFileWriter extends AbstractWriter {
             for (val file : files) {
                 writer.write(String.format(
                     "/// <reference path=%s />\n",
-                    ProbeJS.GSON.toJson(file.path.getRemappedName() + suffix)
+                    NameUtils.quote(file.path.getRemappedName() + suffix)
                 ));
             }
         }

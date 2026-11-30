@@ -1,14 +1,12 @@
 package zzzank.probejs.lang.typescript.code.member;
 
-import lombok.val;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.CommentableCode;
 import zzzank.probejs.lang.typescript.code.ts.VariableDeclaration;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
+import zzzank.probejs.utils.NameUtils;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -44,7 +42,7 @@ public class FieldDecl extends CommentableCode {
         if (isFinal) {
             builder.append("readonly ");
         }
-        builder.append(ProbeJS.GSON.toJson(name));
+        builder.append(NameUtils.quote(name));
         builder.append(": ").append(type.line(declaration, BaseType.FormatType.RETURN));
         builder.append(";");
 

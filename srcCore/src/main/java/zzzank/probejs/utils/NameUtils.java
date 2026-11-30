@@ -1,7 +1,11 @@
 package zzzank.probejs.utils;
 
+import com.google.gson.stream.JsonWriter;
 import lombok.val;
+import org.jetbrains.annotations.NotNullByDefault;
 
+import java.io.IOException;
+import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -10,6 +14,7 @@ import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+@NotNullByDefault
 public class NameUtils {
     public static final Set<String> TS_KEYWORDS = Set.of(
         ("abstract,arguments,"
@@ -117,5 +122,19 @@ public class NameUtils {
         }
 
         return result.toString();
+    }
+
+    /// quote (and escape some special chars like `\n`) th string
+    public static String quote(String str) {
+        // size add 2 because most of the time it's just adding `""` to the original string
+        var writer = new StringWriter(str.length() + 2);
+        try {
+            var jsonWriter = new JsonWriter(writer);
+            jsonWriter.setHtmlSafe(false);
+            jsonWriter.value(str);
+        } catch (IOException e) {
+            throw new AssertionError("IOException thrown by StringWriter?", e);
+        }
+        return writer.toString();
     }
 }

@@ -3,7 +3,6 @@ package zzzank.probejs.docs.assignments;
 import lombok.val;
 import org.jetbrains.annotations.NotNull;
 import zzzank.probejs.features.SpecialData;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.snippet.SnippetDump;
 import zzzank.probejs.lang.typescript.ScriptDump;
@@ -13,6 +12,7 @@ import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.code.type.js.JSPrimitiveType;
 import zzzank.probejs.plugin.ProbeJSPlugin;
+import zzzank.probejs.utils.NameUtils;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -68,7 +68,7 @@ public class SpecialTypes implements ProbeJSPlugin {
         dump.snippet(symbol)
             .prefix("@" + symbol)
             .choices(literals.stream()
-                .map(ProbeJS.GSON::toJson)
+                .map(NameUtils::quote)
                 .collect(Collectors.toSet())
             );
     }

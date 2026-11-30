@@ -1,7 +1,7 @@
 package zzzank.probejs.lang.typescript.code.type.js;
 
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.Declaration;
+import zzzank.probejs.utils.NameUtils;
 
 import java.util.Collection;
 import java.util.StringJoiner;
@@ -14,7 +14,7 @@ public class JSObjectType extends JSMemberType {
 
     @Override
     protected String getMemberName(String name) {
-        return ProbeJS.GSON.toJson(name);
+        return NameUtils.quote(name);
     }
 
     @Override

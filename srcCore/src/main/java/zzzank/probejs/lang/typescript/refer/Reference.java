@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.val;
-import zzzank.probejs.ProbeJS;
+import zzzank.probejs.utils.NameUtils;
 
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -35,7 +35,7 @@ public final class Reference {
         return String.format(
             "import { %s } from %s",
             names,
-            ProbeJS.GSON.toJson(info.path.getFirstValidPath())
+            NameUtils.quote(info.path.getFirstValidPath())
         );
     }
 }

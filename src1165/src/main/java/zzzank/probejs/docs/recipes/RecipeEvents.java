@@ -6,8 +6,8 @@ import dev.latvian.kubejs.script.ScriptType;
 import lombok.val;
 import net.minecraft.resources.ResourceLocation;
 import zzzank.probejs.ProbeJS;
-import zzzank.probejs.lang.typescript.ScriptDump;
 import zzzank.probejs.lang.typescript.RequestAwareFiles;
+import zzzank.probejs.lang.typescript.ScriptDump;
 import zzzank.probejs.lang.typescript.code.member.ClassDecl;
 import zzzank.probejs.lang.typescript.code.member.TypeDecl;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
@@ -16,6 +16,7 @@ import zzzank.probejs.lang.typescript.code.type.js.JSLambdaType;
 import zzzank.probejs.lang.typescript.code.type.js.JSPrimitiveType;
 import zzzank.probejs.plugin.ProbeJSPlugin;
 import zzzank.probejs.plugin.ProbeJSPlugins;
+import zzzank.probejs.utils.NameUtils;
 
 import java.util.*;
 
@@ -92,8 +93,8 @@ public class RecipeEvents implements ProbeJSPlugin {
                 String.format(
                     "%s[%s][%s]",
                     DOCUMENTED.content,
-                    ProbeJS.GSON.toJson(parts.getNamespace()),
-                    ProbeJS.GSON.toJson(parts.getPath())
+                    NameUtils.quote(parts.getNamespace()),
+                    NameUtils.quote(parts.getPath())
                 )
             );
         }

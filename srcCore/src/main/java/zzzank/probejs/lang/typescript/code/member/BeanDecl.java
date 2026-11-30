@@ -1,11 +1,11 @@
 package zzzank.probejs.lang.typescript.code.member;
 
 import org.jetbrains.annotations.NotNull;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.CommentableCode;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
+import zzzank.probejs.utils.NameUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -31,7 +31,7 @@ public abstract class BeanDecl extends CommentableCode {
         public List<String> formatRaw(Declaration declaration) {
             return Collections.singletonList(String.format(
                 "get %s(): %s",
-                ProbeJS.GSON.toJson(name),
+                NameUtils.quote(name),
                 type.line(declaration, BaseType.FormatType.RETURN)
             ));
         }
@@ -54,7 +54,7 @@ public abstract class BeanDecl extends CommentableCode {
         public List<String> formatRaw(Declaration declaration) {
             return Collections.singletonList(String.format(
                 "set %s(%s: %s)",
-                ProbeJS.GSON.toJson(name),
+                NameUtils.quote(name),
                 paramName,
                 type.line(declaration, BaseType.FormatType.INPUT)
             ));

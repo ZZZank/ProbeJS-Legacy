@@ -2,7 +2,6 @@ package zzzank.probejs.lang.typescript.tree;
 
 import lombok.val;
 import org.jetbrains.annotations.NotNull;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.Code;
 import zzzank.probejs.lang.typescript.code.DeclarationCode;
@@ -13,8 +12,10 @@ import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.refer.ImportType;
 import zzzank.probejs.lang.typescript.refer.Reference;
 import zzzank.probejs.utils.DocUtils;
+import zzzank.probejs.utils.NameUtils;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -94,7 +95,7 @@ public class TreeIndexFile {
             var path = child.getValue().self();
             knownModule.bodyCode.add(new BeanDecl.Getter(
                 path.getFirstValidPackage() + '.',
-                Types.primitive(String.format("typeof import(%s)", ProbeJS.GSON.toJson(TreeNode.formatPackage(path))))
+                Types.primitive(String.format("typeof import(%s)", NameUtils.quote(TreeNode.formatPackage(path))))
             ));
         }
         if (!node.children().isEmpty()) {
@@ -108,7 +109,7 @@ public class TreeIndexFile {
         // 3. declare block containing this package's own codes
         if (!codes.isEmpty()) {
             if (asModule) {
-                formatted.add(String.format("declare module %s {", ProbeJS.GSON.toJson(selfName.replace('.', '/'))));
+                formatted.add(String.format("declare module %s {", NameUtils.quote(selfName.replace('.', '/'))));
                 DocUtils.addIndentedCodes(formatted, codes, declaration);
                 formatted.add("}");
             } else {
@@ -136,7 +137,7 @@ public class TreeIndexFile {
         return String.format(
             "import { %s } from %s",
             String.join(", ", names),
-            ProbeJS.GSON.toJson(moduleName)
+            NameUtils.quote(moduleName)
         );
     }
 }

@@ -1,7 +1,7 @@
 package zzzank.probejs.api.output;
 
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.TypeScriptFile;
+import zzzank.probejs.utils.NameUtils;
 import zzzank.probejs.utils.UnsafeFunction;
 
 import java.io.IOException;
@@ -50,7 +50,7 @@ public abstract class AbstractWriter implements TSFileWriter {
     protected void writeFile(TypeScriptFile file, Writer writer) throws IOException {
         if (this.writeAsModule) {
             writer.write("declare module ");
-            writer.write(ProbeJS.GSON.toJson(file.path.getFirstValidPath()));
+            writer.write(NameUtils.quote(file.path.getFirstValidPath()));
             writer.write(" {\n");
             file.write(writer);
             writer.write("}\n");

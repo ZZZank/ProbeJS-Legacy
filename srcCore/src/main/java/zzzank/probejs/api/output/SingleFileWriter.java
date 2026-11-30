@@ -2,8 +2,8 @@ package zzzank.probejs.api.output;
 
 import lombok.val;
 import org.jetbrains.annotations.NotNull;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.TypeScriptFile;
+import zzzank.probejs.utils.NameUtils;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -51,7 +51,7 @@ public class SingleFileWriter extends AbstractWriter {
     @Override
     protected void writeIndex(Path base) throws IOException {
         try (val writer = writerProvider.apply(base.resolve(INDEX_FILE_NAME + suffix))) {
-            writer.write(String.format("/// <reference path=%s />\n", ProbeJS.GSON.toJson(fileName + suffix)));
+            writer.write(String.format("/// <reference path=%s />\n", NameUtils.quote(fileName + suffix)));
         }
     }
 }

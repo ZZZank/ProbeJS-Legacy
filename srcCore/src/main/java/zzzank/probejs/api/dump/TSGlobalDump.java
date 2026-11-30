@@ -1,10 +1,10 @@
 package zzzank.probejs.api.dump;
 
 import lombok.val;
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.api.output.TSFileWriter;
 import zzzank.probejs.api.output.TreeGlobalWriter;
 import zzzank.probejs.lang.typescript.TypeScriptFile;
+import zzzank.probejs.utils.NameUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,7 +34,7 @@ public class TSGlobalDump extends TSDumpBase implements TSDump.FolderDump {
 
         try (val writer = Files.newBufferedWriter(writeTo.resolve("index.d.ts"))) {
             for (val identifier : globals.keySet()) {
-                writer.write(String.format("export * from %s\n", ProbeJS.GSON.toJson("./" + identifier)));
+                writer.write(String.format("export * from %s\n", NameUtils.quote("./" + identifier)));
             }
         }
         writer.write(writeTo);

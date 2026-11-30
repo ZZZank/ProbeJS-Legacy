@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.TypeScriptFile;
 import zzzank.probejs.utils.Asser;
+import zzzank.probejs.utils.NameUtils;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -150,7 +151,7 @@ public class AutoSplitPackagedWriter extends AbstractWriter {
         try (val writer = writerProvider.apply(base.resolve(INDEX_FILE_NAME + suffix))) {
             for (val key : packaged.keySet()) {
                 val refPath = key + suffix;
-                writer.write(String.format("/// <reference path=%s />\n", ProbeJS.GSON.toJson(refPath)));
+                writer.write(String.format("/// <reference path=%s />\n", NameUtils.quote(refPath)));
             }
         }
     }

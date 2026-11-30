@@ -1,6 +1,5 @@
 package zzzank.probejs.lang.typescript.code.member;
 
-import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.CommentableCode;
 import zzzank.probejs.lang.typescript.code.ts.FunctionDeclaration;
@@ -8,6 +7,7 @@ import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.code.type.ts.TSVariableType;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
+import zzzank.probejs.utils.NameUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,7 +52,7 @@ public class MethodDecl extends CommentableCode {
         if (isStatic) {
             result.append("static ");
         }
-        result.append(ProbeJS.GSON.toJson(name));
+        result.append(NameUtils.quote(name));
         result.append(TSVariableType.formatGenericParam(variableTypes, declaration));
         result.append(ParamDecl.formatParams(params, declaration));
         result.append(": ").append(returnType.line(declaration, BaseType.FormatType.RETURN));
