@@ -21,6 +21,7 @@ import dev.latvian.kubejs.net.NetworkEventJS;
 import dev.latvian.kubejs.net.PainterUpdatedEventJS;
 import dev.latvian.kubejs.player.*;
 import dev.latvian.kubejs.recipe.CompostablesRecipeEventJS;
+import dev.latvian.kubejs.recipe.RecipeEventJS;
 import dev.latvian.kubejs.recipe.RecipeTypeRegistryEventJS;
 import dev.latvian.kubejs.recipe.RecipesAfterLoadEventJS;
 import dev.latvian.kubejs.recipe.special.SpecialRecipeSerializerManager;
@@ -44,6 +45,7 @@ public record BuiltinEventRecord(Class<?> eventClass, ScriptType type, String id
 
     /// Collected by scanning lines with `KubeJSEvents.` in KubeJS source files
     public static final Map<String, BuiltinEventRecord> RECORDS = Stream.of(
+        of(RecipeEventJS.class, ScriptType.SERVER, KubeJSEvents.RECIPES),
         of(OldItemTooltipEventJS.class, ScriptType.CLIENT, "client.item_tooltip"),
         of(GenericLootEventJS.class, ScriptType.SERVER, "generic.loot_tables"),
         of(BlockLootEventJS.class, ScriptType.SERVER, "block.loot_tables"),
