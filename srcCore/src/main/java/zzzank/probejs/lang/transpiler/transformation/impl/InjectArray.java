@@ -24,7 +24,7 @@ public class InjectArray implements ClassTransformer {
     public void transform(Clazz clazz, ClassDecl classDecl) {
         if (isDirectlyImplementing(clazz.getOriginal(), Iterable.class)) {
             val iterType = classDecl.methods.stream()
-                .filter(m -> m.name.equals("iterator"))
+                .filter(m -> m.name.equals("iterator") && m.params.isEmpty())
                 .filter(m -> m.returnType instanceof TSParamType)
                 .map(m -> ((TSParamType) m.returnType).params.get(0))
                 .findFirst()
