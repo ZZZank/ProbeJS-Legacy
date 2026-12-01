@@ -4,9 +4,9 @@ import me.shedaniel.architectury.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
 import zzzank.probejs.lang.typescript.ScriptDump;
 import zzzank.probejs.lang.typescript.code.type.js.JSLambdaType;
-import zzzank.probejs.plugin.ProbeJSPlugin;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * a helper class for easing the usage of recipe doc
@@ -24,7 +24,7 @@ import java.util.Map;
  *
  * @author ZZZank
  */
-public abstract class RecipeDocProvider implements ProbeJSPlugin {
+public abstract class RecipeDocProvider {
 
     protected Map<ResourceLocation, JSLambdaType> defined = null;
 
@@ -36,22 +36,18 @@ public abstract class RecipeDocProvider implements ProbeJSPlugin {
      * you don't need to override this method, override {@link RecipeDocProvider#addDocs(ScriptDump)} instead
      * @see RecipeDocProvider#addDocs(ScriptDump)
      */
-    @Override
     public void addPredefinedRecipeDoc(ScriptDump scriptDump, Map<ResourceLocation, JSLambdaType> predefined) {
-        if (!shouldEnable()) {
-            return;
-        }
         defined = predefined;
         addDocs(scriptDump);
     }
 
-    public abstract void addDocs(ScriptDump scriptDump);
+    protected abstract void addDocs(ScriptDump scriptDump);
 
-    public void add(String name, JSLambdaType doc) {
+    protected void add(String name, JSLambdaType doc) {
         defined.put(new ResourceLocation(namespace(), name), doc);
     }
 
-    public void add(String name, JSLambdaType.BuilderBase<?> doc) {
+    protected void add(String name, JSLambdaType.BuilderBase<?> doc) {
         defined.put(new ResourceLocation(namespace(), name), doc.build());
     }
 
@@ -59,5 +55,8 @@ public abstract class RecipeDocProvider implements ProbeJSPlugin {
 
     public boolean shouldEnable() {
         return Platform.isModLoaded(namespace());
+    }
+
+    public void addPredefinedClass(ScriptDump scriptDump, Set<Class<?>> set) {
     }
 }

@@ -1,15 +1,12 @@
 package zzzank.probejs.docs.recipes.doc;
 
-import lombok.val;
 import net.minecraft.resources.ResourceLocation;
+import zzzank.probejs.docs.recipes.RecipeDocProvider;
 import zzzank.probejs.lang.typescript.ScriptDump;
 import zzzank.probejs.lang.typescript.code.type.js.JSLambdaType;
 import zzzank.probejs.plugin.ProbeJSPlugin;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Supplier;
 
 /**
@@ -19,7 +16,7 @@ public class BuiltinRecipeDocs implements ProbeJSPlugin {
 
     public static boolean ENABLED = true;
 
-    public static final List<Supplier<ProbeJSPlugin>> ALL = new ArrayList<>(Arrays.asList(
+    public static final List<Supplier<? extends RecipeDocProvider>> ALL = new ArrayList<>(Arrays.asList(
         ArsNouveau::new,
         ArtisanWorktables::new,
         Botania::new,
@@ -35,13 +32,37 @@ public class BuiltinRecipeDocs implements ProbeJSPlugin {
         Thermal::new
     ));
 
+    private List<RecipeDocProvider> docs;
+
+    public List<RecipeDocProvider> getDocProviders() {
+        if (docs == null) {
+            docs = ALL.stream()
+                .<RecipeDocProvider>map(Supplier::get)
+                .filter(RecipeDocProvider::shouldEnable)
+                .toList();
+        }
+        return docs;
+    }
+
     @Override
     public void addPredefinedRecipeDoc(ScriptDump scriptDump, Map<ResourceLocation, JSLambdaType> predefined) {
         if (!ENABLED) {
             return;
         }
-        for (val supplier : ALL) {
-            supplier.get().addPredefinedRecipeDoc(scriptDump, predefined);
+        for (var docProvider : getDocProviders()) {
+            docProvider.addPredefinedRecipeDoc(scriptDump, predefined);
         }
+    }
+
+    @Override
+    public Set<Class<?>> provideJavaClass(ScriptDump scriptDump) {
+        if (!ENABLED) {
+            return Set.of();
+        }
+        var result = new HashSet<Class<?>>();
+        for (var docProvider : getDocProviders()) {
+            docProvider.addPredefinedClass(scriptDump, result);
+        }
+        return result;
     }
 }
