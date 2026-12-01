@@ -9,8 +9,10 @@ import dev.latvian.kubejs.script.ScriptType;
 import lombok.val;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import zzzank.probejs.ProbePaths;
-import zzzank.probejs.api.dump.*;
-import zzzank.probejs.lang.java.ClassRegistry;
+import zzzank.probejs.api.dump.JSConfigDump;
+import zzzank.probejs.api.dump.MultiDump;
+import zzzank.probejs.api.dump.TSFilesDump;
+import zzzank.probejs.api.dump.TSGlobalDump;
 import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.java.clazz.Clazz;
 import zzzank.probejs.lang.transpiler.Transpiler;
@@ -20,10 +22,15 @@ import zzzank.probejs.lang.typescript.code.member.TypeDecl;
 import zzzank.probejs.lang.typescript.code.ts.Wrapped;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.plugin.ProbeJSPlugins;
+import zzzank.probejs.util.BuiltinDocHelper;
+import zzzank.probejs.utils.CollectUtils;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -137,6 +144,17 @@ public class ScriptDump extends MultiDump implements ProbeNamedDump {
 
         val filesToModify = new RequestAwareFiles(globalClasses, this);
         ProbeJSPlugins.forEachPlugin(plugin -> plugin.modifyFiles(filesToModify));
+
+        // A file may be requested by plugins other than InjectTypeDecl, and it still needs `$X_`,
+        // which the shared dump cannot provide for it, so injection happens after all requests
+        for (var path : convertibles.keySet()) {
+            filesToModify.markRequested(path);
+        }
+        BuiltinDocHelper.injectConvertibleTypeDecls(
+            CollectUtils.mapIterate(filesToModify.requested(), globalClasses::get),
+            convertibles.asMap()
+        );
+
         val requested = filesToModify.requested();
         this.parent.denied.addAll(requested);
 

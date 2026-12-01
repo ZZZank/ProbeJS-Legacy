@@ -17,6 +17,26 @@ import java.util.stream.Stream;
  */
 public interface CollectUtils {
 
+    static <T, R> Iterator<R> mapIterate(Iterator<T> iterator, Function<T, R> mapper) {
+        Asser.tNotNull(iterator, "iterator");
+        Asser.tNotNull(mapper, "mapper");
+        return new Iterator<>() {
+            @Override
+            public boolean hasNext() {
+                return iterator.hasNext();
+            }
+
+            @Override
+            public R next() {
+                return mapper.apply(iterator.next());
+            }
+        };
+    }
+
+    static <T, R> Iterable<R> mapIterate(Iterable<T> iterable, Function<T, R> mapper) {
+        return () -> mapIterate(iterable.iterator(), mapper);
+    }
+
     static <T> T make(T value, Consumer<? super T> action) {
         action.accept(value);
         return value;

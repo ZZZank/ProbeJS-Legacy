@@ -1,6 +1,8 @@
 package zzzank.probejs.util;
 
 import lombok.val;
+import zzzank.probejs.lang.java.clazz.ClassPath;
+import zzzank.probejs.lang.typescript.NativeClassFile;
 import zzzank.probejs.lang.typescript.TypeScriptFile;
 import zzzank.probejs.lang.typescript.code.member.BeanDecl;
 import zzzank.probejs.lang.typescript.code.member.BeanFormattedFieldDecl;
@@ -12,10 +14,7 @@ import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.refer.ImportType;
 import zzzank.probejs.utils.NameUtils;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 /**
  * @author ZZZank
@@ -55,6 +54,25 @@ public abstract class BuiltinDocHelper {
         allTypeDecl.add(typeConvertible);
 
         file.addCodes(allTypeDecl);
+    }
+
+    /// Injects the `type $X_ = ...` declaration into every given file that is going to be written out.
+    ///
+    /// A file may be requested by a plugin that does not assign convertible types, and such a file
+    /// cannot fall back to the declaration injected by `SharedDump`, because `SharedDump` excludes
+    /// every requested file. This must therefore run after all `modifyFiles` calls.
+    public static void injectConvertibleTypeDecls(
+        Iterable<TypeScriptFile> files,
+        Map<ClassPath, Collection<TypeDecl>> convertibles
+    ) {
+        for (var file : files) {
+            if (file instanceof NativeClassFile nativeFile) {
+                injectConvertibleTypeDecl(
+                    nativeFile,
+                    convertibles.getOrDefault(nativeFile.path, Collections.emptyList())
+                );
+            }
+        }
     }
 
     public static void injectBeaning(ClassDecl classDecl, boolean convertFields) {
