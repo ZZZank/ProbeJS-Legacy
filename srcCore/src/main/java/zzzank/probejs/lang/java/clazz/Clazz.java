@@ -20,7 +20,7 @@ public class Clazz extends TypeVariableHolder {
     public final List<FieldInfo> fields;
     public final List<MethodInfo> methods;
 
-    private boolean functionalMethodInitialized = false;
+    private volatile boolean functionalMethodInitialized = false;
     private MethodInfo functionalMethod = null;
 
     @Nullable
@@ -66,26 +66,27 @@ public class Clazz extends TypeVariableHolder {
 
     /// @see FunctionalInterface
     public MethodInfo getFunctionalMethod() {
+        if (attribute.type != ClassType.INTERFACE) {
+            return null;
+        }
+
         if (!functionalMethodInitialized) {
-            functionalMethodInitialized = true;
-
-            if (attribute.type != ClassType.INTERFACE) {
-                return null;
-            }
-
+            MethodInfo found = null;
             for (var method : methods) {
                 var attributes = method.attributes;
                 if (!attributes.isAbstract || attributes.isStatic || attributes.declaringClass == Object.class) {
                     continue;
                 }
 
-                if (functionalMethod == null) {
-                    functionalMethod = method;
+                if (found == null) {
+                    found = method;
                 } else {
-                    functionalMethod = null;
+                    found = null;
                     break;
                 }
             }
+            functionalMethod = found;
+            functionalMethodInitialized = true;
         }
         return functionalMethod;
     }
