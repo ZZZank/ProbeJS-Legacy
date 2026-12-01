@@ -9,7 +9,9 @@ import zzzank.probejs.util.BuiltinDocHelper;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author ZZZank
@@ -17,7 +19,7 @@ import java.util.*;
 public class SharedDump extends TSFilesDump implements ProbeNamedDump {
     public final ClassRegistry classRegistry;
     public final Transpiler transpiler;
-    public final Set<ClassPath> denied = new HashSet<>();
+    public final Set<ClassPath> denied = ConcurrentHashMap.newKeySet();
 
     public SharedDump(Path writeTo, ClassRegistry classRegistry, Transpiler transpiler) {
         super(writeTo);

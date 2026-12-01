@@ -111,7 +111,7 @@ public class InjectParchment implements ClassTransformer {
 
     private void applyJavadoc(List<String> javadoc, CommentableCode commentable) {
         if (javadoc != null && !javadoc.isEmpty()) {
-            commentable.addComment(String.join("\n", javadoc));
+            commentable.addComment(javadoc);
         }
     }
 

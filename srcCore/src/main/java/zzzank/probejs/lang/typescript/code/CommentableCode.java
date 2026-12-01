@@ -55,6 +55,10 @@ public abstract class CommentableCode extends Code {
     }
 
     public void addComment(String... comments) {
+        addComment(Arrays.asList(comments));
+    }
+
+    public void addComment(Iterable<String> comments) {
         for (String comment : comments) {
             this.comments.addAll(Arrays.asList(comment.split("\\n")));
         }

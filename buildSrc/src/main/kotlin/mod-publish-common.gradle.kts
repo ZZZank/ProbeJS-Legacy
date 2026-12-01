@@ -12,7 +12,7 @@ publisher {
     }
     if (propertyBool("publish_to_curseforge")) {
         apiKeys {
-            System.getenv("CURSEFORGE_TOKEN")?.let { curseforge(it) }
+            System.getenv("CURSE_TOKEN")?.let { curseforge(it) }
         }
         curseID = propertyString("curseforge_project_id")
     }

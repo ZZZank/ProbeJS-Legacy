@@ -36,8 +36,8 @@ public class InjectAnnotation implements ClassTransformer {
             val paramLines = methodInfo.params.stream()
                 .filter(p -> p.hasAnnotation(JSInfo.class))
                 .map(p -> String.format("@param %s - %s", p.name, p.getAnnotation(JSInfo.class).value()))
-                .toArray(String[]::new);
-            if (paramLines.length != 0) {
+                .toList();
+            if (!paramLines.isEmpty()) {
                 decl.linebreak();
                 decl.addComment(paramLines);
             }
