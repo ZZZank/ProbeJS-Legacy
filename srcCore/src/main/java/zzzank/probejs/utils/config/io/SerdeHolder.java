@@ -3,6 +3,7 @@ package zzzank.probejs.utils.config.io;
 import lombok.val;
 import zzzank.probejs.utils.Asser;
 import zzzank.probejs.utils.config.prop.ConfigProperty;
+import zzzank.probejs.utils.config.report.AccessResult;
 import zzzank.probejs.utils.config.serde.ConfigSerde;
 import zzzank.probejs.utils.config.serde.ConfigSerdeFactory;
 import zzzank.probejs.utils.config.struct.ConfigEntry;
@@ -74,6 +75,16 @@ public abstract class SerdeHolder<I> {
             ));
         }
         return got;
+    }
+
+    public <T> I serializeFromEntry(ConfigEntry<T> entry) {
+        var serde = getSerde(entry);
+        return serde.serialize(entry.get());
+    }
+
+    public <T> AccessResult<T> deserializeIntoEntry(ConfigEntry<T> entry, I value) {
+        var serde = getSerde(entry);
+        return entry.set(serde.deserialize(value));
     }
 
     public abstract <T> ConfigSerde<String, T> xmapToString(ConfigSerde<I, T> serde);

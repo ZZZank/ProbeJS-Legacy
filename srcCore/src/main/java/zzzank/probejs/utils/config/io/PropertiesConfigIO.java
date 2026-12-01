@@ -51,13 +51,9 @@ public class PropertiesConfigIO extends SerdeHolder<String> implements ConfigIO 
             val value = (String) entry.getValue();
 
             val configEntry = config.getEntry(path);
-            if (configEntry == null) {
-                continue;
+            if (configEntry != null) {
+                deserializeIntoEntry(configEntry, value);
             }
-
-            val serde = getSerde(configEntry);
-
-            configEntry.set(Cast.to(serde.deserialize(value)));
         }
     }
 
