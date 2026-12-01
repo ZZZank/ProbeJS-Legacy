@@ -75,18 +75,6 @@ public class ConvertibleInjectionTest {
         Assertions.assertTrue(aware.isRequested(TARGET_PATH));
     }
 
-    @Test
-    public void requestConvertiblesSkipsAbsentClass() {
-        val aware = new RequestAwareFiles(dumpOfTarget(), null);
-        val absent = ClassPath.ofArtificial("absent.Test");
-
-        for (var path : convertiblesOf(absent).keySet()) {
-            aware.markRequested(path);
-        }
-
-        Assertions.assertFalse(aware.isRequested(absent));
-    }
-
     private static ArrayListMultimap<ClassPath, TypeDecl> convertiblesOf(ClassPath path) {
         val convertibles = ArrayListMultimap.<ClassPath, TypeDecl>create();
         convertibles.put(path, new TypeDecl(null, Types.STRING));

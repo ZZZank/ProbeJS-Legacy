@@ -5,6 +5,7 @@ import java.util.*
 
 plugins {
     id("java")
+    id("java-library")
     id("com.gradleup.shadow")
 }
 
@@ -29,7 +30,7 @@ dependencies {
     testCompileOnly("org.projectlombok:lombok:${lombokVersion}")
     testAnnotationProcessor("org.projectlombok:lombok:${lombokVersion}")
 
-    compileOnly("org.jetbrains:annotations") {
+    compileOnlyApi("org.jetbrains:annotations") {
         version { strictly("26.1.0") }
     }
 
