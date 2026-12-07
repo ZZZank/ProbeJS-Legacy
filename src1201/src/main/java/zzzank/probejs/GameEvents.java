@@ -95,6 +95,7 @@ public class GameEvents {
                             text -> new DumpMessage(text) {
                                 @Override
                                 public synchronized void close() {
+                                    updateBody();
                                     var msg = ProbeText.literal("").append(getHead()).append(": ").append(getBody());
                                     source.sendSuccess(msg::unwrap, true);
                                 }
