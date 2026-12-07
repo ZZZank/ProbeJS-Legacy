@@ -2,6 +2,7 @@ package zzzank.probejs;
 
 import lombok.val;
 import org.jetbrains.annotations.NotNull;
+import zzzank.probejs.api.dump.TSDump;
 import zzzank.probejs.api.output.TSFileWriter;
 import zzzank.probejs.features.forge_scan.ForgeScanSupport;
 import zzzank.probejs.features.kubejs.EventJSInfos;
@@ -21,12 +22,8 @@ import zzzank.probejs.utils.ProbeText;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Objects;
-import java.util.ServiceLoader;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -133,36 +130,39 @@ public class ProbeDump {
             runnable -> new Thread(runnable, "ProbeDumpWorker-" + index.getAndIncrement())
         );
 
-        CompletableFuture.allOf(scriptDumps.stream()
-                .map(d -> CompletableFuture.runAsync(createDumpAction(d, entryFactory), executor))
-                .toArray(CompletableFuture[]::new)
-            )
-            .thenRunAsync(createDumpAction(sharedDump, entryFactory), executor)
-            .join();
+        try (var helper = new DumpLayerHelper(executor, entryFactory)) {
+            var opened = new ArrayList<ProbeNamedDump>();
 
-        executor.shutdown();
+            // a class claimed by a script dump is skipped by the shared dump, so every script dump has
+            // to finish deciding what it writes before the shared dump begins preparation
+            opened.addAll(helper.run(scriptDumps, ProbeDump::openDump));
+            opened.addAll(helper.run(List.of(sharedDump), ProbeDump::openDump));
+
+            helper.run(opened, (dump, entry) -> {
+                try {
+                    entry.provideBody(() -> ProbeText.pjs("dump.report_progress").append(String.format(
+                        "[%s/%s]",
+                        dump.writers().mapToInt(TSFileWriter::countWrittenFiles).sum(),
+                        dump.writers().mapToInt(TSFileWriter::countAcceptedFiles).sum()
+                    )));
+
+                    dump.dump();
+
+                    entry.provideBody(ProbeText.pjs("dump.dump_finished", dump.pjsDumpName()).green());
+                } finally {
+                    helper.release(dump, entry);
+                }
+            });
+        }
     }
 
-    private Runnable createDumpAction(ProbeNamedDump dump, DumpMessage.Factory entryFactory) {
-        return () -> {
-            var entry = entryFactory.addEntry(dump.pjsDumpName());
-            try {
-                entry.provideBody(() -> ProbeText.pjs("dump.report_progress").append(String.format(
-                    "[%s/%s]",
-                    dump.writers().mapToInt(TSFileWriter::countWrittenFiles).sum(),
-                    dump.writers().mapToInt(TSFileWriter::countAcceptedFiles).sum()
-                )));
-                dump.open();
-                dump.dump();
-                entry.provideBody(ProbeText.pjs("dump.dump_finished", dump.pjsDumpName()).green());
-            } catch (Throwable e) {
-                val error = ProbeText.pjs("dump.dump_error", dump.pjsDumpName()).red();
-                entry.provideBody(error);
-                ProbeJS.LOGGER.error(error.unwrap().getString(), e);
-            } finally {
-                entry.close();
-            }
-        };
+    private static void openDump(TSDump dump, DumpMessage message) throws IOException {
+        dump.open();
+    }
+
+    @FunctionalInterface
+    private interface DumpPhase<T extends ProbeNamedDump> {
+        void accept(T dump, DumpMessage entry) throws IOException;
     }
 
     private void appendGitIgnore() throws IOException {
@@ -184,6 +184,77 @@ public class ProbeDump {
             for (val line : lines) {
                 writer.write(line);
                 writer.write('\n');
+            }
+        }
+    }
+
+    private static class DumpLayerHelper implements AutoCloseable {
+        private final ExecutorService executor;
+        private final DumpMessage.Factory messageFactory;
+        private final Map<ProbeNamedDump, DumpMessage> messages = new ConcurrentHashMap<>();
+
+        private DumpLayerHelper(ExecutorService executor, DumpMessage.Factory messageFactory) {
+            this.executor = executor;
+            this.messageFactory = messageFactory;
+        }
+
+        /// Apply specified action to all provided dumps, and wait until all actions have finished.
+        ///
+        /// @return Dumps with action applied successfully
+        public <T extends ProbeNamedDump> Collection<T> run(Collection<T> dumps, DumpPhase<T> action) throws InterruptedException {
+            var futures = new ArrayList<Future<T>>(dumps.size());
+            for (var dump : dumps) {
+                // created before the task starts, so that a dump failing right away still has a
+                // message to report on; the message outlives this phase and is closed by its writer
+                var message = messages.computeIfAbsent(dump, d -> messageFactory.addEntry(d.pjsDumpName()));
+                futures.add(executor.submit(() -> {
+                    try {
+                        action.accept(dump, message);
+                        return dump;
+                    } catch (Exception e) {
+                        val error = ProbeText.pjs("dump.dump_error", dump.pjsDumpName()).red();
+                        message.provideBody(error);
+                        throw e;
+                    }
+                }));
+            }
+
+            var results = new ArrayList<T>(dumps.size());
+            for (var future : futures) {
+                try {
+                    results.add(future.get());
+                } catch (ExecutionException e) {
+                    // only reachable when the failure reporting of a dump failed as well
+                    ProbeJS.LOGGER.error("Failed to run a dump task", e.getCause());
+                }
+            }
+
+            return results;
+        }
+
+        public void release(ProbeNamedDump dump, DumpMessage message) {
+            // marked before the message is dropped, so that a task failing right now reports to the log
+            // instead of looking up a message that is no longer there
+            if (messages.remove(dump, message)) {
+                message.close();
+            }
+        }
+
+        @Override
+        public void close() throws Exception {
+            // a message must not be closed while the task reporting on it is still running, which can
+            // only happen when a phase was interrupted instead of waiting for its tasks
+            executor.shutdownNow();
+            if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+                ProbeJS.LOGGER.warn("Dump workers are still running, dump report may be incomplete");
+            }
+
+            /// pop stale messages due to corresponding dump failing
+            for (var entry : messages.entrySet()) {
+                if (!messages.remove(entry.getKey(), entry.getValue())) {
+                    continue;
+                }
+                entry.getValue().close();
             }
         }
     }

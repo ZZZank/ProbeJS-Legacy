@@ -19,7 +19,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SharedDump extends TSFilesDump implements ProbeNamedDump {
     public final ClassRegistry classRegistry;
     public final Transpiler transpiler;
-    public final Set<ClassPath> denied = ConcurrentHashMap.newKeySet();
+    /// Class paths that at least one script dump writes itself.
+    ///
+    /// Filled by every `ScriptDump` while it prepares its own files, and read here when this dump
+    /// decides what it has to provide: a class claimed here is written by every script dump that
+    /// records it, so this dump must skip it, and every other class is provided by this dump only.
+    /// Because of that, this dump is opened only after all script dumps are.
+    public final Set<ClassPath> locallyEmitted = ConcurrentHashMap.newKeySet();
 
     public SharedDump(Path writeTo, ClassRegistry classRegistry, Transpiler transpiler) {
         super(writeTo);
@@ -34,11 +40,11 @@ public class SharedDump extends TSFilesDump implements ProbeNamedDump {
 
     @Override
     public void open() throws IOException {
-        this.files = transpiler.dump(classRegistry.getFoundClasses())
-            .values()
-            .stream()
-            .filter(f -> !denied.contains(f.path))
-            .toList();
+        this.files = transpiler.dump(classRegistry.getFoundClasses()
+                .stream()
+                .filter(clazz -> !locallyEmitted.contains(clazz.classPath))
+                .toList())
+            .values();
         for (var file : files) {
             BuiltinDocHelper.injectConvertibleTypeDecl(file, Collections.emptyList());
 

@@ -8,6 +8,7 @@ import dev.latvian.mods.kubejs.script.ScriptManager;
 import dev.latvian.mods.kubejs.script.ScriptType;
 import lombok.val;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.VisibleForTesting;
 import zzzank.probejs.ProbePaths;
 import zzzank.probejs.api.dump.JSConfigDump;
 import zzzank.probejs.api.dump.MultiDump;
@@ -17,20 +18,15 @@ import zzzank.probejs.lang.java.clazz.ClassPath;
 import zzzank.probejs.lang.java.clazz.Clazz;
 import zzzank.probejs.lang.transpiler.Transpiler;
 import zzzank.probejs.lang.typescript.code.Code;
-import zzzank.probejs.lang.typescript.code.member.ClassDecl;
 import zzzank.probejs.lang.typescript.code.member.TypeDecl;
 import zzzank.probejs.lang.typescript.code.ts.Wrapped;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
 import zzzank.probejs.plugin.ProbeJSPlugins;
 import zzzank.probejs.util.BuiltinDocHelper;
-import zzzank.probejs.utils.CollectUtils;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -76,6 +72,9 @@ public class ScriptDump extends MultiDump implements ProbeNamedDump {
     public final Set<Clazz> recordedClasses = new HashSet<>();
     private final Predicate<Clazz> accept;
     public final Multimap<ClassPath, TypeDecl> convertibles = ArrayListMultimap.create();
+
+    /// The files of this dump before any of them is selected for writing, built by [#loadClasses()].
+    private Map<ClassPath, TypeScriptFile> localFiles = Collections.emptyMap();
 
     public final TSFilesDump filesDump;
     public final TSGlobalDump globalDump;
@@ -151,28 +150,44 @@ public class ScriptDump extends MultiDump implements ProbeNamedDump {
             filesToModify.markRequested(path);
         }
         BuiltinDocHelper.injectConvertibleTypeDecls(
-            CollectUtils.mapIterate(filesToModify.requested(), globalClasses::get),
+            globalClasses.values(),
             convertibles.asMap()
         );
 
-        val requested = filesToModify.requested();
-        this.parent.denied.addAll(requested);
-
-        for (val entry : globalClasses.entrySet()) {
-            val classPath = entry.getKey();
-            var output = entry.getValue();
-
-            val classDecl = output.findCodeNullable(ClassDecl.class);
-            if (classDecl == null) {
-                continue;
-            }
-
-            if (!requested.contains(classPath)) {
-                entry.setValue(new TypeScriptFile(output.path));
+        for (var path : filesToModify.requested()) {
+            if (globalClasses.containsKey(path)) {
+                // there's an additional condition because if a class is excluded from shared dump, and not present
+                // in child dump (not in `globalClasses`), this class will not be reachable from anywhere
+                this.parent.locallyEmitted.add(path);
             }
         }
 
         return filesToModify;
+    }
+
+    /// Picks the files that a script dump writes out itself: a class written by any script dump must
+    /// be written by every script dump recording it, because the shared dump skips it.
+    ///
+    /// A claimed path may be absent from {@code localFiles} (a class annotated with `@OnlyIn`, or a
+    /// class no plugin of that script type records), in which case there is nothing to write.
+    @VisibleForTesting
+    public static Collection<TypeScriptFile> selectLocalFiles(
+        Map<ClassPath, TypeScriptFile> localFiles,
+        Set<ClassPath> locallyEmitted
+    ) {
+        return localFiles
+            .entrySet()
+            .stream()
+            .filter(entry -> locallyEmitted.contains(entry.getKey()))
+            .map(Map.Entry::getValue)
+            .toList();
+    }
+
+    @Override
+    public void dumpImpl() throws IOException {
+        this.filesDump.files = selectLocalFiles(localFiles, parent.locallyEmitted);
+
+        super.dumpImpl();
     }
 
     @Override
@@ -188,7 +203,7 @@ public class ScriptDump extends MultiDump implements ProbeNamedDump {
         ProbeJSPlugins.forEachPlugin(plugin -> plugin.addChildDump(this));
 
         // prepare data for child dumps
-        filesDump.files = loadClasses().globalFiles().values();
+        this.localFiles = loadClasses().globalFiles();
         ProbeJSPlugins.forEachPlugin(plugin -> plugin.addGlobals(this));
 
         super.open();
