@@ -1,3 +1,8 @@
+# ProbeJS Legacy 6.3.3 -> 6.3.4
+
+- Fix crash at startup
+- Fix classes modified by one dump disappeared from other non-modifying dumps
+
 # ProbeJS Legacy 6.3.2 -> 6.3.3
 
 - Fixed convertible types (`$XXX_`, the widened type used for method/constructor parameters) missing on files that were requested by plugins other than the one assigning the type. Parameter types are no longer randomly missing or narrowed to the plain class type
