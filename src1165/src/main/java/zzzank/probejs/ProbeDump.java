@@ -157,6 +157,7 @@ public class ProbeDump {
     }
 
     private static void openDump(TSDump dump, DumpMessage message) throws IOException {
+        message.provideBody(ProbeText.pjs("dump.dump_initializing"));
         dump.open();
     }
 

@@ -10,6 +10,7 @@
   "probejs.dump.class_discovered": "Discovered %s classes to generate typing for.",
   "probejs.dump.dump_finished": "The typing generation of script type %s is finished.",
   "probejs.dump.dump_error": "Dump generation of script type %s failed, this might be a bug in code.",
+  "probejs.dump.dump_opening": "Dump initializing...",
   "probejs.dump.report_progress": "Dump executing... Current progress: ",
   "probejs.dump.cleaning": "Removing old dump files that might contain invalid classes... This can be slow.",
   "probejs.dump.end": "ProbeJS dump process ended.",
