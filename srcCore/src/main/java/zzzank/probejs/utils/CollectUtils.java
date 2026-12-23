@@ -1,7 +1,5 @@
 package zzzank.probejs.utils;
 
-import lombok.val;
-
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -44,7 +42,7 @@ public interface CollectUtils {
 
     @SafeVarargs
     static <T> ArrayList<T> ofList(T... elements) {
-        val list = new ArrayList<T>(elements.length);
+        var list = new ArrayList<T>(elements.length);
         Collections.addAll(list, elements);
         return list;
     }
@@ -76,7 +74,7 @@ public interface CollectUtils {
     }
 
     static <I, O> ArrayList<O> mapToList(Collection<I> collection, Function<I, O> mapper) {
-        val l = new ArrayList<O>(collection.size());
+        var l = new ArrayList<O>(collection.size());
         for (I i : collection) {
             l.add(mapper.apply(i));
         }
@@ -84,8 +82,8 @@ public interface CollectUtils {
     }
 
     static <I, O> O[] mapToArray(I[] input, Function<I, O> mapper, IntFunction<O[]> generator) {
-        val len = input.length;
-        val got = generator.apply(len);
+        var len = input.length;
+        var got = generator.apply(len);
         for (int i = 0; i < len; i++) {
             got[i] = mapper.apply(input[i]);
         }
@@ -95,7 +93,7 @@ public interface CollectUtils {
     static <I, O> ArrayList<O> mapToList(I[] collection, Function<I, O> mapper) {
         Objects.requireNonNull(collection);
         Objects.requireNonNull(mapper);
-        val l = new ArrayList<O>(collection.length);
+        var l = new ArrayList<O>(collection.length);
         for (I i : collection) {
             l.add(mapper.apply(i));
         }

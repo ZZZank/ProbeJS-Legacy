@@ -9,6 +9,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.util.function.Function;
 
+/// @see IndentedWriter
 public class IndentedWriterTest {
 
     @Test
