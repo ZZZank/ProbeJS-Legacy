@@ -253,21 +253,13 @@ public class ProbeDump {
         }
 
         @Override
-        public void close() throws Exception {
-            // a message must not be closed while the task reporting on it is still running, which can
-            // only happen when a phase was interrupted instead of waiting for its tasks
-            executor.shutdownNow();
-            if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
-                ProbeJS.LOGGER.warn("Dump workers are still running, dump report may be incomplete");
-            }
+        public void close() {
+            // probably no need for this since `helper.run(...)` is blocking
+            executor.shutdown();
 
             /// pop stale messages due to corresponding dump failing
-            for (var entry : messages.entrySet()) {
-                if (!messages.remove(entry.getKey(), entry.getValue())) {
-                    continue;
-                }
-                entry.getValue().close();
-            }
+            messages.values().forEach(DumpMessage::close);
+            messages.clear();
         }
     }
 }
