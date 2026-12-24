@@ -1,10 +1,10 @@
 import net.fabricmc.loom.task.RemapJarTask
 
 plugins {
-    id("repo-conventions")
+    `repo-conventions`
     id("dev.architectury.loom") version "1.17-SNAPSHOT"
     id("idea")
-    id("xyz.wagyourtail.jvmdowngrader") version "1.3.6"
+    id("xyz.wagyourtail.jvmdowngrader") version "2.0.1"
     `project-common`
     `mod-publish-common`
 }
