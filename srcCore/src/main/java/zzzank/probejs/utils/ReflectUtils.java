@@ -2,9 +2,10 @@ package zzzank.probejs.utils;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import java.lang.reflect.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -13,6 +14,37 @@ import java.util.function.Predicate;
  */
 public interface ReflectUtils {
     String CLASS_SUFFIX = ".class";
+
+    /// Collect type parameters from provided class and its declaring classes, essentially collecting
+    /// all class type parameters that this class can reference.
+    ///
+    /// This method will walk up declaring classes until it encounters a class that is not a [non-static
+    /// member class][#isNonStaticMemberClass(java.lang.Class)]
+    static List<TypeVariable<?>> collectTypeParameters(Class<?> clazz) {
+        var result = new ArrayList<TypeVariable<?>>();
+        var usedNames = new HashSet<String>();
+
+        while (clazz != null) {
+            for (var parameter : clazz.getTypeParameters()) {
+                if (usedNames.add(parameter.getName())) {
+                    result.add(parameter);
+                }
+            }
+
+            if (isNonStaticMemberClass(clazz)) {
+                clazz = clazz.getDeclaringClass();
+            } else {
+                // static, or not a member class -> not capturing outer class, tha chain stops here
+                break;
+            }
+        }
+
+        return result;
+    }
+
+    static boolean isNonStaticMemberClass(Class<?> clazz) {
+        return clazz.isMemberClass() && !Modifier.isStatic(clazz.getModifiers());
+    }
 
     static int getSlotSize(Class<?> c) {
         if (c == void.class) {

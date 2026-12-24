@@ -8,6 +8,7 @@ import zzzank.probejs.lang.java.clazz.members.MethodInfo;
 import zzzank.probejs.lang.java.type.TypeAdapter;
 import zzzank.probejs.lang.java.type.TypeDescriptor;
 import zzzank.probejs.utils.CollectUtils;
+import zzzank.probejs.utils.ReflectUtils;
 
 import java.lang.reflect.Modifier;
 import java.util.List;
@@ -29,7 +30,7 @@ public class Clazz extends TypeVariableHolder {
     public final ClassAttribute attribute;
 
     public Clazz(Class<?> clazz, ClassPath path, MemberCollector collector) {
-        super(clazz.getTypeParameters(), clazz.getAnnotations());
+        super(ReflectUtils.collectTypeParameters(clazz), clazz.getAnnotations());
 
         this.classPath = path;
 

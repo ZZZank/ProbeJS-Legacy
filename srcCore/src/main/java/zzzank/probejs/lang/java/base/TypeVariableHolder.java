@@ -14,4 +14,9 @@ public abstract class TypeVariableHolder extends AnnotationHolder {
         super(annotations);
         this.variableTypes = CollectUtils.mapToList(variables, VariableType::new);
     }
+
+    public TypeVariableHolder(List<TypeVariable<?>> variables, Annotation[] annotations) {
+        super(annotations);
+        this.variableTypes = CollectUtils.mapToList(variables, VariableType::new);
+    }
 }
