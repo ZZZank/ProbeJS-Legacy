@@ -57,6 +57,13 @@ public final class ImportInfo {
     }
 
     public ImportInfo mergeWith(@NotNull ImportInfo addition) {
+        if (!path.equals(addition.path)) {
+            throw new IllegalArgumentException(String.format(
+                "import info not targeting the same path (%s != %s)",
+                path,
+                addition.path
+            ));
+        }
         imports |= addition.imports;
         return this;
     }

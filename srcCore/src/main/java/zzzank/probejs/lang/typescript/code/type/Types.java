@@ -139,7 +139,7 @@ public interface Types {
     }
 
     static TSVariableType generic(String symbol) {
-        return generic(symbol, null);
+        return generic(symbol, null, null);
     }
 
     static TSVariableType generic(String symbol, BaseType extendOn) {

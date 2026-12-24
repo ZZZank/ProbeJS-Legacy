@@ -22,9 +22,13 @@ import java.util.stream.Collectors;
 /// Represents an index.d.ts under a package
 ///
 /// Example:
-/// ```
-/// import { A } from "yyy";
-/// export * as subpackage from "xxx.subpackage";
+/// ```typescript
+/// import { A } from "aaa";
+/// declare global {
+///     interface ProbeJS$$KnownModules {
+///         "xxx.yyy.": typeof import("xxx/yyy")
+///     }
+/// }
 /// declare "xxx" {
 ///     export class Bar {
 ///         samePackageRefDoesNotNeedImport(foo: Foo): void

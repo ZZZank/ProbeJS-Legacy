@@ -20,7 +20,7 @@ public class Declaration {
     public void addImport(ImportInfo info) {
         val existed = references.get(info.path);
         if (existed != null) {//already resolved
-            existed.info.mergeWith(info);
+            existed.info.imports |= info.imports;
             return;
         }
         // So we determine a unique original that is safe to use at startup

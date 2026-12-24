@@ -60,7 +60,7 @@ public class ImportInfos implements Iterable<ImportInfo> {
 
             var existed = map.put(info.path, info);
             if (existed != null) {
-                info.mergeWith(existed);
+                info.imports |= existed.imports;
             }
         }
         return this;
