@@ -1,3 +1,7 @@
+# ProbeJS Legacy 6.3.4 -> 6.3.5
+
+- Support for non-static inner class referencing type params from outer class
+
 # ProbeJS Legacy 6.3.3 -> 6.3.4
 
 - Fix crash at startup
