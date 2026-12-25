@@ -69,6 +69,7 @@ public class JSLambdaType extends BaseType {
     public static class BuilderBase<SELF extends BuilderBase<SELF>> {
         public final List<ParamDecl> params = new ArrayList<>();
         public BaseType returnType = Types.VOID;
+        public List<TSVariableType> variableTypes = List.of();
 
         protected SELF self() {
             return Cast.to(this);
@@ -92,17 +93,22 @@ public class JSLambdaType extends BaseType {
             return self();
         }
 
+        public SELF variableTypes(Collection<? extends TSVariableType> variableTypes) {
+            this.variableTypes = List.copyOf(variableTypes);
+            return self();
+        }
+
         public JSLambdaType build() {
-            return new JSLambdaType(params, returnType);
+            var result = new JSLambdaType(params, returnType);
+            result.variableTypes = this.variableTypes;
+            return result;
         }
     }
 
     public static class Builder extends BuilderBase<Builder> {
-        public List<TSVariableType> variableTypes = List.of();
-
+        @Override // for binary compat
         public Builder variableTypes(Collection<? extends TSVariableType> variableTypes) {
-            this.variableTypes = List.copyOf(variableTypes);
-            return this;
+            return super.variableTypes(variableTypes);
         }
     }
 }
