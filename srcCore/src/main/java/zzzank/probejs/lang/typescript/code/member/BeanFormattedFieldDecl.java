@@ -2,6 +2,7 @@ package zzzank.probejs.lang.typescript.code.member;
 
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
+import zzzank.probejs.lang.typescript.refer.ImportInfos;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,16 @@ import java.util.List;
 public class BeanFormattedFieldDecl extends FieldDecl {
     public BeanFormattedFieldDecl(String name, BaseType type) {
         super(name, type);
+    }
+
+    @Override
+    public ImportInfos getImportInfos() {
+        if (isStatic || isFinal) {
+            return super.getImportInfos();
+        }
+
+        return type.getImportInfos(BaseType.FormatType.RETURN)
+            .addAll(type.getImportInfos(BaseType.FormatType.INPUT));
     }
 
     @Override
