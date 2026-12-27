@@ -25,19 +25,29 @@ public final class MethodIndexStore {
     /// A snapshot of the unfiltered methods of a class: already visibility-filtered and remapped for `clazz`,
     /// but before inherited-method filtering.
     public static final class MethodIndex {
+        /// name & param type -> methods with this signature
         private final Map<RemappedMethod.Key, List<RemappedMethod>> bySignature;
+        /// name -> number of methods with such name
+        private final Map<String, Integer> countByOutputName;
 
         MethodIndex(List<RemappedMethod> methods) {
             var index = new HashMap<RemappedMethod.Key, List<RemappedMethod>>();
+            var counts = new HashMap<String, Integer>();
             for (var method : methods) {
                 index.computeIfAbsent(method.getMapKey(), k -> new ArrayList<>()).add(method);
+                counts.merge(method.name(), 1, Integer::sum);
             }
             index.replaceAll((k, v) -> List.copyOf(v));
             this.bySignature = index;
+            this.countByOutputName = Map.copyOf(counts);
         }
 
         List<RemappedMethod> findBySignature(RemappedMethod method) {
             return bySignature.getOrDefault(method.getMapKey(), List.of());
+        }
+
+        int countByOutputName(String name) {
+            return countByOutputName.getOrDefault(name, 0);
         }
     }
 }

@@ -77,8 +77,10 @@ public abstract class FilteringMemberCollector implements MemberCollector {
 
         var result = new ArrayList<RemappedMethod>(methods.size());
         for (var group : groups.values()) {
-            var allCovered = group.stream().allMatch(method -> isCoveredByParent(clazz, method, parentIndex));
-            if (!allCovered) {
+            if (
+                group.size() != parentIndex.countByOutputName(group.getFirst().name())
+                || !group.stream().allMatch(method -> isCoveredByParent(clazz, method, parentIndex))
+            ) {
                 result.addAll(group);
             }
         }
