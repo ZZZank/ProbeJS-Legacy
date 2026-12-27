@@ -39,7 +39,7 @@ public class MethodInfo extends TypeVariableHolder {
         this.returnType = TypeAdapter.getTypeDescription(method.getGenericReturnType()).consolidate(typeRemapper);
 
         var parameters = method.getParameters();
-        this.params = new ArrayList<>();
+        this.params = new ArrayList<>(parameters.length);
         for (var i = 0; i < parameters.length; i++) {
             var paramInfo = new ParamInfo(parameters[i], i);
             paramInfo.type = paramInfo.type.consolidate(typeRemapper);

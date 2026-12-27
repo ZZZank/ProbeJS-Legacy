@@ -1,7 +1,7 @@
 package zzzank.probejs.lang.java.clazz.members;
 
 import lombok.val;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.NotNullByDefault;
 import zzzank.probejs.lang.java.base.AnnotationHolder;
 import zzzank.probejs.lang.java.type.TypeAdapter;
 import zzzank.probejs.lang.java.type.TypeDescriptor;
@@ -14,10 +14,9 @@ import zzzank.probejs.utils.NameUtils;
 import java.lang.reflect.Parameter;
 import java.util.Locale;
 
+@NotNullByDefault
 public class ParamInfo extends AnnotationHolder {
-    @NotNull
     public String name;
-    @NotNull
     public TypeDescriptor type;
     public final boolean varArgs;
 
@@ -28,8 +27,7 @@ public class ParamInfo extends AnnotationHolder {
         this.varArgs = parameter.isVarArgs();
     }
 
-    @NotNull
-    public static String autoParamName(@NotNull TypeDescriptor type, int index) {
+    public static String autoParamName(TypeDescriptor type, int index) {
         if (type instanceof ClassType c) {
             val simpleName = c.clazz.getSimpleName();
             if (simpleName.isEmpty()) {
