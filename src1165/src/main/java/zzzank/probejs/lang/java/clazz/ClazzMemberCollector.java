@@ -1,12 +1,10 @@
 package zzzank.probejs.lang.java.clazz;
 
 import dev.latvian.mods.rhino.util.HideFromJS;
-import org.jetbrains.annotations.NotNull;
 import zzzank.probejs.lang.java.type.TypeReplacementCollector;
 
-import java.lang.reflect.*;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Member;
 
 /**
  * @author ZZZank
@@ -17,33 +15,21 @@ public class ClazzMemberCollector extends BasicMemberCollector {
         super();
     }
 
-    public ClazzMemberCollector(Class<?> clazz, TypeReplacementCollector typeReplacementCollector) {
-        super(clazz, typeReplacementCollector);
+    protected ClazzMemberCollector(
+        Class<?> clazz,
+        TypeReplacementCollector typeReplacementCollector,
+        MethodIndexStore methodIndexStore
+    ) {
+        super(clazz, typeReplacementCollector, methodIndexStore);
     }
 
     @Override
-    public MemberCollector reTarget(Class<?> clazz) {
-        if (clazz == this.clazz) {
-            return this;
-        }
-        return new ClazzMemberCollector(clazz, typeReplacementCollector);
+    public ClazzMemberCollector reTarget(Class<?> clazz) {
+        return clazz == this.clazz ? this : new ClazzMemberCollector(clazz, typeReplacementCollector, methodIndexStore);
     }
 
     @Override
-    protected Stream<Constructor<?>> rawConstructors() {
-        return super.rawConstructors().filter(NO_HIDE_FROM_JS);
+    protected <T extends AnnotatedElement & Member> boolean filterMember(T member) {
+        return !member.isAnnotationPresent(HideFromJS.class);
     }
-
-    @Override
-    protected @NotNull Stream<Method> rawMethods() {
-        return super.rawMethods().filter(NO_HIDE_FROM_JS);
-    }
-
-    @Override
-    protected @NotNull Stream<Field> rawFields() {
-        return super.rawFields().filter(NO_HIDE_FROM_JS);
-    }
-
-    public static final Predicate<AnnotatedElement> NO_HIDE_FROM_JS =
-        element -> !element.isAnnotationPresent(HideFromJS.class);
 }

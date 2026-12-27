@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TypeReplacementCollector {
     private final Map<Class<?>, Map<VariableType, TypeDescriptor>> replacementByClass = new ConcurrentHashMap<>();
 
-    public Map<VariableType, TypeDescriptor> transformMapping(
+    public static Map<VariableType, TypeDescriptor> transformMapping(
         Map<VariableType, TypeDescriptor> mapping,
         Map<VariableType, TypeDescriptor> transformer
     ) {

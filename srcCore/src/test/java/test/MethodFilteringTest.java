@@ -3,6 +3,11 @@ package test;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import zzzank.probejs.lang.java.clazz.BasicMemberCollector;
+import zzzank.probejs.lang.java.clazz.FilteringMemberCollector;
+import zzzank.probejs.lang.java.clazz.MethodIndexStore;
+import zzzank.probejs.lang.java.clazz.RemappedMethod;
+
+import java.util.List;
 
 /**
  * @see BasicMemberCollector
@@ -31,6 +36,78 @@ public class MethodFilteringTest {
         Assertions.assertFalse(names.contains("bothInterfaceAndAbstract"));
     }
 
+    @Test
+    public void testBatchOverloadFiltering() {
+        var methods = new BasicMemberCollector().reTarget(OverloadChild.class).methods().toList();
+        var names = methods.stream().map(m -> m.name).toList();
+
+        // child adds an overload, so the whole group (including the inherited overload) must be kept
+        Assertions.assertEquals(2, names.stream().filter("partial"::equals).count());
+        // every overload is already covered by parent
+        Assertions.assertEquals(0, names.stream().filter("allCovered"::equals).count());
+        // inherited-only method
+        Assertions.assertEquals(0, names.stream().filter("parentOnly"::equals).count());
+        // new method
+        Assertions.assertEquals(1, names.stream().filter("newOnly"::equals).count());
+    }
+
+    @Test
+    public void testStaticMethodDoesNotCoverInstanceMethod() throws NoSuchMethodException {
+        var parentMethod = new RemappedMethod(StaticParent.class.getMethod("parentMethod"), "foo");
+        var childMethod = new RemappedMethod(StaticChild.class.getMethod("childMethod"), "foo");
+
+        var result = FilteringMemberCollector.filterInherited(
+            StaticChild.class,
+            List.of(childMethod),
+            new MethodIndexStore(),
+            parent -> {
+                Assertions.assertEquals(StaticParent.class, parent);
+                return List.of(parentMethod);
+            }
+        );
+
+        Assertions.assertEquals(List.of(childMethod), result);
+    }
+
+    @SuppressWarnings("unused")
+    public static class StaticParent {
+        public static void parentMethod() {
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class StaticChild extends StaticParent {
+        public void childMethod() {
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class OverloadParent {
+        public void partial(String value) {
+        }
+
+        public void allCovered(String value) {
+        }
+
+        public void parentOnly(String value) {
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class OverloadChild extends OverloadParent {
+        public void partial(int value) {
+        }
+
+        @Override
+        public void allCovered(String value) {
+            super.allCovered(value);
+        }
+
+        public void newOnly() {
+        }
+    }
+
+    @SuppressWarnings("unused")
     public interface InterfaceA {
 
         Object generic();
@@ -46,6 +123,7 @@ public class MethodFilteringTest {
         void bothInterfaceAndAbstract(String... str);
     }
 
+    @SuppressWarnings("unused")
     public static abstract class ClassB<B> {
 
         public B generic() {

@@ -2,53 +2,58 @@ package zzzank.probejs.lang.java.clazz;
 
 import dev.latvian.mods.kubejs.KubeJS;
 import dev.latvian.mods.rhino.JavaMembers;
-import lombok.val;
 import zzzank.probejs.lang.java.clazz.members.ConstructorInfo;
 import zzzank.probejs.lang.java.clazz.members.FieldInfo;
 import zzzank.probejs.lang.java.clazz.members.MethodInfo;
-import zzzank.probejs.lang.java.type.TypeDescriptor;
 import zzzank.probejs.lang.java.type.TypeReplacementCollector;
-import zzzank.probejs.lang.java.type.impl.VariableType;
 
-import java.util.*;
 import java.util.stream.Stream;
 
-/**
- * @author ZZZank
- */
-public class ClazzMemberCollector implements MemberCollector {
-
-    private final Class<?> clazz;
+public class ClazzMemberCollector extends FilteringMemberCollector {
     private final JavaMembers members;
-    private final TypeReplacementCollector typeReplacementCollector;
-    private final Map<VariableType, TypeDescriptor> typeReplacement;
 
     public ClazzMemberCollector() {
-        this(Object.class, new TypeReplacementCollector());
+        this(Object.class, new TypeReplacementCollector(), new MethodIndexStore());
     }
 
-    public ClazzMemberCollector(Class<?> clazz, TypeReplacementCollector typeReplacementCollector) {
-        this.clazz = clazz;
-        val scriptManager = KubeJS.getStartupScriptManager();
-        this.members = JavaMembers.lookupClass(
+    protected ClazzMemberCollector(
+        Class<?> clazz,
+        TypeReplacementCollector typeReplacementCollector,
+        MethodIndexStore methodIndexStore
+    ) {
+        super(clazz, typeReplacementCollector, methodIndexStore);
+        this.members = lookupMembers(clazz);
+    }
+
+    private static JavaMembers lookupMembers(Class<?> clazz) {
+        var scriptManager = KubeJS.getStartupScriptManager();
+        return JavaMembers.lookupClass(
             scriptManager.context,
             scriptManager.topLevelScope,
             clazz,
             clazz,
             false
         );
-        this.typeReplacementCollector = typeReplacementCollector;
-        this.typeReplacement = typeReplacementCollector.getTypeReplacement(clazz);
     }
 
     @Override
-    public Class<?> currentTarget() {
-        return clazz;
+    protected Stream<RemappedMethod> allAccessibleMethods(Class<?> target) {
+        var collector = reTarget(target);
+        return collector.members
+            .getAccessibleMethods(KubeJS.getStartupScriptManager().context, false)
+            .stream()
+            .filter(info -> !info.method.isSynthetic())
+            .map(info -> new RemappedMethod(info.method, info.name));
     }
 
     @Override
-    public MemberCollector reTarget(Class<?> clazz) {
-        return new ClazzMemberCollector(clazz, typeReplacementCollector);
+    public Stream<MethodInfo> methods() {
+        return super.methods().sorted(MethodInfo.commonComparator());
+    }
+
+    @Override
+    public ClazzMemberCollector reTarget(Class<?> clazz) {
+        return clazz == this.clazz ? this : new ClazzMemberCollector(clazz, typeReplacementCollector, methodIndexStore);
     }
 
     @Override
@@ -56,16 +61,6 @@ public class ClazzMemberCollector implements MemberCollector {
         return members.getAccessibleConstructors()
             .stream()
             .map(ConstructorInfo::new);
-    }
-
-    @Override
-    public Stream<MethodInfo> methods() {
-        return members.getAccessibleMethods(KubeJS.getStartupScriptManager().context, false)
-            .stream()
-            .filter(m -> !m.method.isSynthetic())
-            .filter(m -> BasicMemberCollector.filterInherited(m.method, clazz))
-            .map(info -> new MethodInfo(info.method, info.name, typeReplacement))
-            .sorted(MethodInfo.commonComparator());
     }
 
     @Override
