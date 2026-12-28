@@ -64,6 +64,7 @@ public class ClassTranspiler extends Converter<Clazz, ClassDecl> {
                 variableTypes
             );
         }
+        decl.isAbstract = clazz.attribute.isAbstract();
         decl.nativeClazz = clazz;
 
         for (val fieldInfo : clazz.fields) {
