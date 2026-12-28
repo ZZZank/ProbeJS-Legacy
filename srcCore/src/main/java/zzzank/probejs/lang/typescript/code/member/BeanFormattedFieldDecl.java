@@ -2,6 +2,7 @@ package zzzank.probejs.lang.typescript.code.member;
 
 import zzzank.probejs.lang.typescript.Declaration;
 import zzzank.probejs.lang.typescript.code.type.BaseType;
+import zzzank.probejs.lang.typescript.code.type.js.JSPrimitiveType;
 import zzzank.probejs.lang.typescript.refer.ImportInfos;
 
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ public class BeanFormattedFieldDecl extends FieldDecl {
 
     @Override
     public ImportInfos getImportInfos() {
-        if (isStatic || isFinal) {
+        if (isStatic || isFinal || type instanceof JSPrimitiveType) {
             return super.getImportInfos();
         }
 
@@ -27,7 +28,7 @@ public class BeanFormattedFieldDecl extends FieldDecl {
 
     @Override
     public List<String> format(Declaration declaration) {
-        if (isStatic || isFinal) {
+        if (isStatic || isFinal || type instanceof JSPrimitiveType) {
             return super.format(declaration);
         }
 
