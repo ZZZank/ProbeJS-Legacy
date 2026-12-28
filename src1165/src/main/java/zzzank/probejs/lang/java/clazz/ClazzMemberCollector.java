@@ -30,6 +30,6 @@ public class ClazzMemberCollector extends BasicMemberCollector {
 
     @Override
     protected <T extends AnnotatedElement & Member> boolean filterMember(T member) {
-        return !member.isAnnotationPresent(HideFromJS.class);
+        return super.filterMember(member) && !member.isAnnotationPresent(HideFromJS.class);
     }
 }

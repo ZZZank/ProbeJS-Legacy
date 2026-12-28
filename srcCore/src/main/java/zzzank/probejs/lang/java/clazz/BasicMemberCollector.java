@@ -33,8 +33,9 @@ public class BasicMemberCollector extends FilteringMemberCollector {
         super(clazz, typeReplacementCollector, methodIndexStore);
     }
 
+    /// overrides should also call original method to apply default filtering
     protected <T extends AnnotatedElement & Member> boolean filterMember(T member) {
-        return true;
+        return !member.isSynthetic();
     }
 
     @Override
@@ -42,7 +43,7 @@ public class BasicMemberCollector extends FilteringMemberCollector {
         var collector = reTarget(target);
         return Arrays.stream(ReflectUtils.methodsSafe(target))
             .mapMulti((method, down) -> {
-                if (!method.isSynthetic() && collector.filterMember(method)) {
+                if (collector.filterMember(method)) {
                     var name = RemapperBridge.remapMethod(target, method);
                     collector.names.add(name);
                     down.accept(new RemappedMethod(method, name));

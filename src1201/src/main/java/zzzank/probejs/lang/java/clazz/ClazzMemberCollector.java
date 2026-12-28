@@ -7,6 +7,8 @@ import zzzank.probejs.lang.java.clazz.members.FieldInfo;
 import zzzank.probejs.lang.java.clazz.members.MethodInfo;
 import zzzank.probejs.lang.java.type.TypeReplacementCollector;
 
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Member;
 import java.util.stream.Stream;
 
 public class ClazzMemberCollector extends FilteringMemberCollector {
@@ -42,7 +44,7 @@ public class ClazzMemberCollector extends FilteringMemberCollector {
         return collector.members
             .getAccessibleMethods(KubeJS.getStartupScriptManager().context, false)
             .stream()
-            .filter(info -> !info.method.isSynthetic())
+            .filter(info -> filterMember(info.method))
             .map(info -> new RemappedMethod(info.method, info.name));
     }
 
@@ -60,6 +62,7 @@ public class ClazzMemberCollector extends FilteringMemberCollector {
     public Stream<ConstructorInfo> constructors() {
         return members.getAccessibleConstructors()
             .stream()
+            .filter(ClazzMemberCollector::filterMember)
             .map(ConstructorInfo::new);
     }
 
@@ -68,8 +71,12 @@ public class ClazzMemberCollector extends FilteringMemberCollector {
         return members.getAccessibleFields(KubeJS.getStartupScriptManager().context, false)
             .stream()
             // those not declared by it will be inherited from super
-            .filter(info -> info.field.getDeclaringClass() == this.clazz)
+            .filter(info -> info.field.getDeclaringClass() == this.clazz && filterMember(info.field))
             .map(info -> new FieldInfo(info.field, info.name))
             .sorted(FieldInfo.commonComparator());
+    }
+
+    private static <T extends Member & AnnotatedElement> boolean filterMember(T member) {
+        return !member.isSynthetic();
     }
 }
