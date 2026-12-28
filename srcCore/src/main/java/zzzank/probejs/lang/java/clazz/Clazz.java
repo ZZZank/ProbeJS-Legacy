@@ -1,6 +1,9 @@
 package zzzank.probejs.lang.java.clazz;
 
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.jetbrains.annotations.Nullable;
+import zzzank.probejs.ProbeJS;
 import zzzank.probejs.lang.java.base.TypeVariableHolder;
 import zzzank.probejs.lang.java.clazz.members.ConstructorInfo;
 import zzzank.probejs.lang.java.clazz.members.FieldInfo;
@@ -35,9 +38,9 @@ public class Clazz extends TypeVariableHolder {
         this.classPath = path;
 
         collector = collector.reTarget(clazz);
-        this.constructors = collector.constructors().toList();
-        this.methods = collector.methods().toList();
-        this.fields = collector.fields().toList();
+        this.constructors = safeGetList(collector::constructors, "constructors", clazz);
+        this.methods = safeGetList(collector::methods, "methods", clazz);
+        this.fields = safeGetList(collector::fields, "fields", clazz);
 
         this.superClass = clazz.getSuperclass() == Object.class
             ? null
@@ -45,6 +48,16 @@ public class Clazz extends TypeVariableHolder {
 
         this.interfaces = CollectUtils.mapToList(clazz.getGenericInterfaces(), TypeAdapter::getTypeDescription);
         this.attribute = new ClassAttribute(clazz);
+    }
+
+    /// Using a supplier instead of raw stream because there are stateful intermediate operations
+    private static <T> List<T> safeGetList(Supplier<Stream<T>> stream, String name, Class<?> clazz) {
+        try {
+            return stream.get().toList();
+        } catch (RuntimeException e) {
+            ProbeJS.LOGGER.error("Error when reading {} from {}", name, clazz, e);
+            return List.of();
+        }
     }
 
     public boolean isInterface() {
