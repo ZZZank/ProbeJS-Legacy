@@ -15,6 +15,7 @@ import java.util.List;
 
 public class MethodDecl extends CommentableCode {
     public String name;
+    /// will be ignored when formatting
     public boolean isAbstract = false;
     public boolean isStatic = false;
     public List<TSVariableType> variableTypes;
@@ -46,7 +47,8 @@ public class MethodDecl extends CommentableCode {
 
     @Override
     public List<String> formatRaw(Declaration declaration) {
-        // [static] "name"<T, T2 extends string>(param1: ParamType1): ReturnType [{/** content */}]
+        // [static] "name"<T, T2 extends string>(param1: ParamType1): ReturnType
+        // isAbstract ignored because "TS2512: Overload signatures must all be abstract or non-abstract."
         var result = new StringBuilder();
 
         if (isStatic) {
