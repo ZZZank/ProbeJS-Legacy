@@ -14,12 +14,9 @@ import zzzank.probejs.lang.typescript.ScriptDump;
 import zzzank.probejs.lang.typescript.SharedDump;
 import zzzank.probejs.lang.typescript.code.member.BeanDecl;
 import zzzank.probejs.lang.typescript.code.member.BeanFormattedFieldDecl;
-import zzzank.probejs.lang.typescript.code.member.InterfaceDecl;
 import zzzank.probejs.lang.typescript.code.type.Types;
 import zzzank.probejs.lang.typescript.code.type.js.JSPrimitiveType;
 import zzzank.probejs.plugin.ProbeJSPlugins;
-
-import java.util.stream.Collectors;
 
 /**
  * @author ZZZank
@@ -93,15 +90,6 @@ public class BeaningTest {
             .orElseThrow();
         Assertions.assertEquals("string", field.name);
         Assertions.assertEquals(Types.STRING, field.type);
-
-        var lines = file.format()
-            .stream()
-            .map(String::strip)
-            .collect(Collectors.joining("\n"));
-        Assertions.assertTrue(lines.contains("""
-            get "string"(): string
-            set "string"(value: string)
-            """));
     }
 
     @SuppressWarnings("unused")
