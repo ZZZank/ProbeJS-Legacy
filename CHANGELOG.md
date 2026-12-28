@@ -1,16 +1,13 @@
-# ProbeJS Legacy 6.3.4 -> 6.3.5
+# ProbeJS Legacy 6.3.5 -> 6.4.0
 
-- Support for non-static inner class referencing type params from outer class
+This version greatly improves Typescript conformance of generated type declarations. On a bare-bone 1.16.5 environment, running `npx --yes --package typescript@7.1.2 tsc --skipLibCheck false` on generated declarations across all 3 script types reports 46% less error.
 
-# ProbeJS Legacy 6.3.3 -> 6.3.4
-
-- Fix crash at startup
-- Fix classes modified by one dump disappeared from other non-modifying dumps
-
-# ProbeJS Legacy 6.3.2 -> 6.3.3
-
-- Fixed convertible types (`$XXX_`, the widened type used for method/constructor parameters) missing on files that were requested by plugins other than the one assigning the type. Parameter types are no longer randomly missing or narrowed to the plain class type
-- [1.16.5] Fixed KubeJS recipe doc ignoring the recipe class, so return type of `event.recipes.kubejs.shaped()` / `.shapeless()` works properly
-- [1.16.5] Added builtin data for the `recipes` event, so `onEvent('recipes', ...)` now provides the correct event type
-- Fixed `[Symbol.iterator]()` return type: an overloaded `iterator(...)` with parameters is no longer mistaken for the iterator of `Iterable<T>`
-- Fixed `Clazz#getFunctionalMethod()` giving wrong result under concurrent access, which could make a functional interface be treated as a normal one, and its lambda-widened type randomly missing
+- Fix generic type variables missing from lambda types built through `JSLambdaType.Builder`
+- Same-name methods are now filtered in a batch, providing much better method overload resolution
+- Fix missing imports for input/convertible types (`$X_`) used by accessors generated from fields
+- Exclude synthetic fields, constructors and methods from member collection, preventing references to nonexistent anonymous-class types such as `$X$1_`
+- Methods that explicitly override `Object` methods (`equals`, `hashCode`, `toString`) will now be kept
+- Fields of JS primitive types are kept as plain properties, to make generated declarations look cleaner
+- Fix abstract class not formatted as abstract
+- A class can now still be available when reading its members fails
+  - E.g. `Error when trying to add 'class net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket$AttributeSnapshot' into class registry`
