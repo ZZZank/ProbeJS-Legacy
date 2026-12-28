@@ -34,6 +34,11 @@ public final class MethodIndexStore {
             var index = new HashMap<RemappedMethod.Key, List<RemappedMethod>>();
             var counts = new HashMap<String, Integer>();
             for (var method : methods) {
+                // Object is never emitted as a TS base class, so its methods cannot cover overrides
+                // declared by descendants (e.g. equals/hashCode).
+                if (method.method().getDeclaringClass() == Object.class) {
+                    continue;
+                }
                 index.computeIfAbsent(method.getMapKey(), k -> new ArrayList<>()).add(method);
                 counts.merge(method.name(), 1, Integer::sum);
             }

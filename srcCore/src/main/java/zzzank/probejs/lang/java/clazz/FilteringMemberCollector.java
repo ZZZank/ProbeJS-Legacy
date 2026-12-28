@@ -72,6 +72,11 @@ public abstract class FilteringMemberCollector implements MemberCollector {
         var parentIndex = store.get(parent, loader);
         var groups = new LinkedHashMap<String, List<RemappedMethod>>();
         for (var raw : methods) {
+            // Object methods are not inherited in TS (classes extending Object have no extends clause),
+            // so drop them here instead of treating them as inherited members.
+            if (raw.method().getDeclaringClass() == Object.class) {
+                continue;
+            }
             groups.computeIfAbsent(raw.name(), k -> new ArrayList<>()).add(raw);
         }
 
@@ -102,7 +107,9 @@ public abstract class FilteringMemberCollector implements MemberCollector {
             raw.name(),
             Modifier.isStatic(method.getModifiers())
         );
-        if (parentMethod == null || parentMethod.getDeclaringClass().isInterface()) {
+        if (parentMethod == null
+            || parentMethod.getDeclaringClass().isInterface()
+            || parentMethod.getDeclaringClass() == Object.class) {
             return false;
         }
         // More concrete return types are allowed to stay in the child class

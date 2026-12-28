@@ -38,8 +38,10 @@ public class MethodFilteringTest {
 
     @Test
     public void testBatchOverloadFiltering() {
-        var methods = new BasicMemberCollector().reTarget(OverloadChild.class).methods().toList();
-        var names = methods.stream().map(m -> m.name).toList();
+        var names = new BasicMemberCollector().reTarget(OverloadChild.class)
+            .methods()
+            .map(m -> m.name)
+            .toList();
 
         // child adds an overload, so the whole group (including the inherited overload) must be kept
         Assertions.assertEquals(2, names.stream().filter("partial"::equals).count());
@@ -67,6 +69,136 @@ public class MethodFilteringTest {
         );
 
         Assertions.assertEquals(List.of(childMethod), result);
+    }
+
+    @Test
+    public void testObjectMethodsDoNotHideOverrides() {
+        var names = new BasicMemberCollector().reTarget(EqualityChild.class)
+            .methods()
+            .map(m -> m.name)
+            .toList();
+
+        Assertions.assertTrue(names.contains("equals"));
+        Assertions.assertTrue(names.contains("hashCode"));
+        Assertions.assertTrue(names.contains("toString"));
+    }
+
+    @Test
+    public void testInheritedObjectMethodsAreOmitted() {
+        var names = new BasicMemberCollector().reTarget(PlainChild.class)
+            .methods()
+            .map(m -> m.name)
+            .toList();
+
+        Assertions.assertFalse(names.contains("equals"));
+        Assertions.assertFalse(names.contains("hashCode"));
+        Assertions.assertFalse(names.contains("toString"));
+        Assertions.assertFalse(names.contains("wait"));
+        Assertions.assertFalse(names.contains("notify"));
+        Assertions.assertFalse(names.contains("notifyAll"));
+        Assertions.assertFalse(names.contains("getClass"));
+    }
+
+    @Test
+    public void testObjectMethodOverloadDoesNotPullInObjectInheritedMethod() {
+        var names = new BasicMemberCollector().reTarget(EqualityOverloadChild.class).methods().toList()
+            .stream().map(m -> m.name).toList();
+
+        Assertions.assertEquals(1, names.stream().filter("equals"::equals).count());
+    }
+
+    @Test
+    public void testOverrideCoveredByTsParentIsStillFiltered() {
+        var parentNames = new BasicMemberCollector().reTarget(EqualityParent.class)
+            .methods()
+            .map(m -> m.name)
+            .toList();
+        Assertions.assertTrue(parentNames.contains("equals"));
+        Assertions.assertTrue(parentNames.contains("hashCode"));
+
+        var childNames = new BasicMemberCollector().reTarget(EqualityGrandChild.class)
+            .methods()
+            .map(m -> m.name)
+            .toList();
+        Assertions.assertFalse(childNames.contains("equals"));
+        Assertions.assertFalse(childNames.contains("hashCode"));
+    }
+
+    @Test
+    public void testInterfaceDeclaredObjectMethodsAreKept() {
+        var names = new BasicMemberCollector().reTarget(EqualityContract.class)
+            .methods()
+            .map(m -> m.name)
+            .toList();
+
+        Assertions.assertTrue(names.contains("equals"));
+        Assertions.assertTrue(names.contains("hashCode"));
+    }
+
+    @SuppressWarnings("unused")
+    public interface EqualityContract {
+        boolean equals(Object other);
+
+        int hashCode();
+    }
+
+    @SuppressWarnings("unused")
+    public static class PlainParent {
+    }
+
+    @SuppressWarnings("unused")
+    public static class PlainChild extends PlainParent {
+    }
+
+    @SuppressWarnings("unused")
+    public static class EqualityChild extends PlainParent implements EqualityContract {
+        @Override
+        public boolean equals(Object other) {
+            return this == other;
+        }
+
+        @Override
+        public int hashCode() {
+            return 1;
+        }
+
+        @Override
+        public String toString() {
+            return "child";
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class EqualityOverloadChild extends PlainParent {
+        public boolean equals(String other) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class EqualityParent implements EqualityContract {
+        @Override
+        public boolean equals(Object other) {
+            return this == other;
+        }
+
+        @Override
+        public int hashCode() {
+            return 1;
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class EqualityGrandChild extends EqualityParent {
+        @Override
+        public boolean equals(Object other) {
+            return super.equals(other);
+        }
+
+        @Override
+        public int hashCode() {
+            return super.hashCode();
+        }
     }
 
     @SuppressWarnings("unused")
